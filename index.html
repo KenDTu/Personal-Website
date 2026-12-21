@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ken Tu</title>
-<meta name="claude:search" content="A minimal personal website for an engineering student, with about, languages, current focus, community work, writing and contact sections. Light ivory background with bright blue headings, bars and a blue contact band, thin dividers, small tangerine accents and a fine animated square-wave line in the header. Also called a personal homepage or bio site.">
+<meta name="claude:search" content="A minimal personal website for an engineering student, with about, languages, current focus, community work, writing and contact sections. A 1690 Chinese ink landscape by Mei Qing fills the header, with ivory paper, ink-black type, a serif display face and small seal-red accents. Also called a personal homepage or bio site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Spectral:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F9F7F1,#0f1b26);--ink:light-dark(#13212e,#F9F7F1);--mute:light-dark(#535c64,#a3adb7);--line:light-dark(#e6e1d3,#223444);--acc:#FF5F1F;--blue:light-dark(#1E90FF,#4ea6ec);--deep:light-dark(#165d96,#86c2f1);--band:light-dark(#1E90FF,#18578b);--card:light-dark(#efebe0,#152533)}
+:root{color-scheme:light dark;--bg:light-dark(#F9F7F1,#181613);--ink:light-dark(#211e1a,#efe8d9);--mute:light-dark(#625b50,#ada494);--line:light-dark(#e4dccb,#35302a);--acc:light-dark(#a8321f,#dd6a52);--seal:#a8321f;--band:light-dark(#211e1a,#0f0e0c);--card:light-dark(#efebe0,#24201b);--serif:Spectral,"Songti SC",Georgia,serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
@@ -23,35 +23,40 @@ nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,t
 nav .w{display:flex;align-items:center;gap:28px;height:64px}
 nav .me{font-weight:600;text-decoration:none;margin-right:auto;letter-spacing:-.01em}
 nav a{text-decoration:none;font-size:14.5px;color:var(--mute);transition:color .2s}
-nav a:hover{color:var(--deep)}
-nav .pf{color:var(--deep);border:1px solid var(--blue);border-radius:999px;padding:8px 16px;transition:border-color .2s,background .2s}
-nav .pf:hover{background:var(--blue);color:#fff}
+nav a:hover{color:var(--acc)}
+nav .pf{color:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:8px 16px;transition:border-color .2s,background .2s}
+nav .pf:hover{background:var(--ink);color:var(--bg)}
 .u{position:relative;text-decoration:none}
 .u::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .u:hover::after{transform:scaleX(1)}
-header{padding:clamp(72px,14vw,168px) 0 clamp(48px,8vw,96px)}
-h1{color:var(--blue);font-weight:500;font-size:clamp(56px,11vw,132px);line-height:.95;letter-spacing:-.045em;margin:0}
-.lede{font-size:clamp(19px,2.2vw,24px);line-height:1.45;letter-spacing:-.01em;color:var(--mute);max-width:30em;margin:28px 0 36px}
-.lede b{color:var(--deep);font-weight:500}
+.hero{position:relative;background:#e6cfa2;color:#211e1a}
+.hero img{display:block;width:100%;height:clamp(560px,calc(100svh - 112px),64vw);object-fit:cover;object-position:50% 12%}
+.intro{position:absolute;z-index:1;left:14%;width:29%;top:50%;transform:translateY(-42%)}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(56px,7.4vw,112px);line-height:.95;letter-spacing:-.03em;margin:0}
+.lede{font-size:clamp(16px,1.45vw,20px);line-height:1.5;color:#39322a;margin:22px 0 26px}
+.lede b{color:#211e1a;font-weight:600}
+.hero .pill{border-color:rgba(33,30,26,.45)}.hero .pill:hover{border-color:#211e1a}
+.hero .pill.solid{border-color:var(--seal)}
+.cap{display:flex;align-items:center;justify-content:space-between;gap:32px;padding-top:14px;padding-bottom:14px;font-size:13px;color:var(--mute)}
+.cap p{margin:0;max-width:none}
 .links{display:flex;flex-wrap:wrap;gap:12px}
 .pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;text-decoration:none;font-size:15.5px;font-weight:600;border:1px solid var(--line);transition:transform .25s,border-color .2s,background .2s}
-.pill:hover{border-color:var(--blue);transform:translateY(-1px)}
-.pill.solid{background:var(--blue);color:#fff;border-color:var(--blue)}.pill.solid:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 45%,transparent)}
+.pill:hover{border-color:var(--ink);transform:translateY(-1px)}
+.pill.solid{background:var(--seal);color:#fff;border-color:var(--seal)}.pill.solid:hover{background:#8f2817}
 .pill svg{width:16px;height:16px;fill:currentColor}
 .arr{transition:transform .25s}.pill:hover .arr,.row:hover .arr{transform:translate(3px,-3px)}
-.wave{display:block;width:100%;height:72px;margin-top:clamp(56px,9vw,104px)}
-.wave path{fill:none;stroke:var(--blue);stroke-width:1.2;stroke-dasharray:2400;stroke-dashoffset:0}
-.wave .hi{stroke:var(--acc);stroke-width:2}
-.wave text{fill:var(--mute);font:400 12px Geist,system-ui,sans-serif}
+.wave{display:block;width:260px;height:18px;flex:none}
+.wave path{fill:none;stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-dasharray:2400;stroke-dashoffset:0}
+.wave .hi{stroke:var(--acc);stroke-width:1.8}
 section{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:24px 48px}
 h2{font-size:14px;font-weight:500;color:var(--mute);margin:6px 0 0;letter-spacing:0}
-.big{font-size:clamp(22px,2.6vw,30px);line-height:1.35;letter-spacing:-.02em;margin:0 0 22px;font-weight:400}
+.big{font-family:var(--serif);font-size:clamp(22px,2.6vw,30px);line-height:1.35;letter-spacing:-.02em;margin:0 0 22px;font-weight:400}
 .big em{font-style:normal;color:var(--mute)}
 p{margin:0 0 16px;max-width:40em}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:28px}
 .facts div{background:var(--bg);padding:20px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
-.facts b{display:block;color:var(--blue);font-size:26px;font-weight:500;letter-spacing:-.03em;line-height:1.1}
+.facts b{display:block;font-family:var(--serif);font-size:26px;font-weight:500;letter-spacing:-.03em;line-height:1.1}
 .facts span{font-size:13.5px;color:var(--mute)}
 .photo{aspect-ratio:4/5;background:var(--card);border-radius:14px;display:grid;place-items:center;color:var(--mute);font-size:13.5px;text-align:center;padding:20px}
 .list{list-style:none;margin:0;padding:0}
@@ -62,15 +67,17 @@ p{margin:0 0 16px;max-width:40em}
 .row .yr{color:var(--mute);font-size:14px;white-space:nowrap}
 .lv{display:grid;grid-template-columns:7em minmax(0,1fr) 6em;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:15.5px}
 .lv i{height:2px;background:var(--line);position:relative}
-.lv i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--blue)}
+.lv i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--ink)}
 .lv span{color:var(--mute);font-size:14px;text-align:right}
-.mail{color:#F9F7F1;font-size:clamp(32px,6.4vw,76px);font-weight:500;letter-spacing:-.04em;line-height:1;text-decoration:none;display:inline-block;margin:6px 0 30px;overflow-wrap:anywhere}
+.mail{font-family:var(--serif);color:#F9F7F1;font-size:clamp(32px,6.4vw,76px);font-weight:400;letter-spacing:-.04em;line-height:1;text-decoration:none;display:inline-block;margin:6px 0 30px;overflow-wrap:anywhere}
 .mail:hover{color:#fff;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:8px}
 #contact{background:var(--band);color:#fff;border-top:0}#contact h2{color:#F9F7F1}#contact .big{color:#fff;font-size:clamp(24px,2.6vw,30px)}#contact .pill{color:#fff;border-color:rgba(249,247,241,.6)}#contact .pill:hover{border-color:#fff;background:rgba(255,255,255,.1)}
-.row:hover h3{color:var(--deep)}.row h3{transition:color .2s}
+.row:hover h3{color:var(--acc)}.row h3{transition:color .2s}
 footer{border-top:1px solid var(--line);padding:28px 0;color:var(--mute);font-size:13.5px}
 footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 @media(max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}nav .hide{display:none}}
+@media(max-width:900px){.hero{background:var(--bg);color:var(--ink)}.intro{position:static;transform:none;width:auto;padding:48px max(5vw,20px) 36px}.lede{font-size:18px;color:var(--mute);max-width:30em}.lede b{color:var(--ink)}.hero .pill{border-color:var(--line)}.hero picture{display:block}.hero img{height:auto;aspect-ratio:1926/2106}.wave{display:none}}
+@media(prefers-color-scheme:dark){.hero img{filter:brightness(.86)}}
 @media(max-width:480px){.lv{grid-template-columns:6.5em minmax(0,1fr)}.lv span{grid-column:2;text-align:left}}
 @media(prefers-reduced-motion:no-preference){
  .in{animation:up .9s cubic-bezier(.2,.7,.2,1) both}.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}
@@ -87,18 +94,29 @@ footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   <a class="pf" id="gh-nav" href="https://github.com/KenDTu">GitHub <span class="arr">↗</span></a>
 </div></nav>
 
-<header id="top"><div class="w">
+<header id="top">
+<div class="hero">
+  <div class="intro">
   <h1 class="in">Ken Tu</h1>
   <p class="lede in d1">Engineering at <b>Harvey Mudd College</b>, class of 2027. I design digital hardware and embedded systems, and I like owning a project from the first sketch to the working build.</p>
   <div class="links in d2">
     <a class="pill solid" href="https://github.com/KenDTu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>See my code on GitHub</a>
     <a class="pill" href="https://www.linkedin.com/in/kendtu/">LinkedIn <span class="arr">↗</span></a>
   </div>
+  </div>
+  <picture>
+    <source media="(max-width:900px)" srcset="images/mei-qing-1690-tall.jpg" width="1200" height="1312">
+    <img src="images/mei-qing-1690.jpg" width="2400" height="1553" fetchpriority="high" alt="Ink landscape: a scholar sits beneath two pines on a cliff, looking across a wide river to distant blue hills.">
+  </picture>
+</div>
+<div class="w cap">
+  <p>Mei Qing <span lang="zh-Hant">梅清</span>, album leaf after Fan Kuan, 1690. <a href="https://www.clevelandart.org/art/1962.157.8">Cleveland Museum of Art</a></p>
   <svg class="wave in d3" viewBox="0 0 1000 72" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0 52 H60 V20 H120 V52 H180 V20 H240 V52 H300 V20 H360 V52 H420 V20 H480 V52 H540 V20 H600 V52 H660 V20 H720 V52 H780 V20 H840 V52 H900 V20 H960 V52 H1000"/>
     <path class="hi" d="M600 52 V20 H660 V52"/>
   </svg>
-</div></header>
+</div>
+</header>
 
 <section id="about"><div class="w grid">
   <h2>About</h2>
