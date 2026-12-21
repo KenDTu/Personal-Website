@@ -1,32 +1,35 @@
-:root{color-scheme:light;--board:#1d4d39;--paper:#e9d5aa;--ink:#1d160e;--mute:#3f2e1b;--line:#8b6d42;--accent:#8a2417;--gold:#d8b45c;--serif:Spectral,Georgia,serif;--sans:Geist,system-ui,"Segoe UI",sans-serif}
+:root{color-scheme:light;
+  --background:#165d96; /* the one colour behind the paper */
+  --paper:#f6eacf;
+  --ink:#13212e;
+  --mute:#4a545d;
+  --line:#d9c69c;
+  --link:#165d96;
+  --orange:#ff5f1f;
+  --serif:Spectral,Georgia,serif;--sans:Geist,system-ui,"Segoe UI",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{overflow-x:hidden}
-body{margin:0;color:var(--ink);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased;overflow-x:clip;background:radial-gradient(120% 900px at 50% 0,#2f6d53,var(--board) 70%) var(--board) no-repeat}
-a{color:inherit;text-decoration-color:var(--accent);text-decoration-thickness:1px;text-underline-offset:4px}
-a:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:2px}
+body{margin:0;color:var(--ink);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased;overflow-x:clip;background:var(--background)}
+a{color:var(--link);text-decoration-color:var(--orange);text-decoration-thickness:2px;text-underline-offset:4px}
+a:hover{text-decoration-thickness:3px}
+a:focus-visible{outline:2px solid var(--link);outline-offset:4px;border-radius:2px}
 p{margin:0 0 18px}
 img{display:block;max-width:100%}
 
-/* One sheet of aged paper */
+/* One sheet of old paper, drawn by paper.js */
 .page{position:relative;width:min(760px,calc(100% - 28px));margin:52px auto 0}
 .paper{position:relative;padding:68px clamp(30px,9vw,76px) 72px;background:var(--paper)}
 .paper>*{position:relative;z-index:1}
-.paper>canvas{position:absolute;z-index:0;pointer-events:none;max-width:none;filter:drop-shadow(5px 15px 11px rgba(0,0,0,.36))}
+.paper>canvas{position:absolute;z-index:0;pointer-events:none;max-width:none;filter:drop-shadow(0 5px 0 rgba(8,30,52,.28))}
 
-/* paper.js draws the page onto the paper; the real text stays on top, unseen, so it can still be read aloud, selected and clicked */
-.live .paper{background:none}
-.live .paper>*:not(canvas),.live .paper>*:not(canvas) *{color:transparent!important;background:none!important;border-color:transparent!important;text-decoration-color:transparent!important;outline-color:transparent;box-shadow:none!important}
-.live .paper img{opacity:0}
-.live .paper ::selection{background:rgba(156,44,27,.25)}
-.live .paper a:hover{background:rgba(156,44,27,.13)!important}
-.live .paper a:focus-visible{outline-color:var(--accent)}
+.paper.torn{background:none}
 
 .text{margin-top:40px}
 h1{font-weight:400;font-size:clamp(46px,8vw,68px);line-height:1;letter-spacing:-.025em;margin:0 0 22px}
 h2{font-weight:500;font-size:28px;line-height:1.2;letter-spacing:-.015em;margin:0 0 12px}
 .ways{display:flex;flex-wrap:wrap;gap:6px 30px;font-size:21px}
 .ways a{padding:5px 0}
-.ways a[aria-current]{color:var(--accent);text-decoration:none}
+.ways a[aria-current]{color:var(--ink);text-decoration:none}
 .paper>.ways{margin-bottom:26px}
 .text .ways{margin-top:28px}
 .work{border-top:1px solid var(--line);padding-top:32px;margin-top:40px}
@@ -41,10 +44,10 @@ h2{font-weight:500;font-size:28px;line-height:1.2;letter-spacing:-.015em;margin:
 .go a{margin-right:22px}
 .mail{font-size:clamp(23px,4.4vw,32px);line-height:1.25;overflow-wrap:anywhere}
 
-footer{width:min(760px,calc(100% - 64px));margin:0 auto;padding:40px 0 40px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;font:400 14px/1.5 var(--sans);color:#c9d6c8}
-footer a{text-decoration:none}
-footer a:hover{color:var(--gold)}
-footer a:focus-visible{outline-color:var(--gold)}
-footer svg{width:180px;height:16px;margin-left:auto;fill:none;stroke:var(--gold);stroke-width:1.4}
+footer{width:min(760px,calc(100% - 64px));margin:0 auto;padding:40px 0 40px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;font:400 14px/1.5 var(--sans);color:#f9f7f1}
+footer a{color:inherit;text-decoration:none}
+footer a:hover{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:2px}
+footer a:focus-visible{outline-color:#f9f7f1}
+footer svg{width:180px;height:16px;margin-left:auto;fill:none;stroke:var(--orange);stroke-width:2}
 @media(max-width:480px){body{font-size:17.5px}footer svg{margin-left:0}}
 body{min-height:100vh}
