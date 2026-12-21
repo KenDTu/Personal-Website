@@ -7,23 +7,13 @@ a:focus-visible{outline:2px solid var(--seal);outline-offset:4px;border-radius:2
 p{margin:0 0 18px}
 img{display:block;max-width:100%}
 
-/* Hanging scroll */
-.scroll{position:relative;width:min(760px,calc(100% - 64px));margin:18px auto 0}
-.cord{display:block;width:62%;margin:0 auto -8px;fill:none;overflow:visible;filter:drop-shadow(4px 8px 4px rgba(0,0,0,.5))}
-.cord path{stroke:#4d3519;stroke-width:5.5}
-.cord path+path{stroke:#a98350;stroke-width:4;stroke-dasharray:2.6 1.9}
-.cord path+path+path{stroke:#d9bb85;stroke-width:1.2;stroke-dasharray:1.5 3;stroke-dashoffset:-.6}
-.cord circle{fill:#17130f}.cord circle+circle{fill:#5d5248}
-.rod{position:relative;z-index:3;height:46px;margin:0 -8px;border-radius:5px/23px;
- background:linear-gradient(90deg,rgba(60,34,10,.5),transparent 5%,transparent 95%,rgba(60,34,10,.5)),linear-gradient(#8d6a3a,#dcc190 22%,#efdcb4 38%,#cfae78 62%,#8a6535 88%,#5d4120);box-shadow:0 12px 20px -4px rgba(8,18,14,.5)}
-.rod::before,.rod::after{content:"";position:absolute;top:4px;bottom:4px;width:24px;border-radius:4px/19px;background:linear-gradient(90deg,transparent 60%,rgba(255,220,170,.12) 60% 72%,transparent 72%),linear-gradient(#241a14,#5b4434 30%,#6d5342 40%,#2c2019 72%,#120c08)}
-.rod.real{background:none;box-shadow:none;filter:drop-shadow(5px 14px 9px rgba(0,0,0,.55))}.rod.real::before,.rod.real::after{display:none}
-.rod::before{left:-22px}.rod::after{right:-22px;transform:scaleX(-1)}
-.paper{position:relative;margin:-22px 0;padding:76px clamp(30px,9vw,76px) 84px;background:var(--paper)}
+/* One sheet of aged paper */
+.page{position:relative;width:min(760px,calc(100% - 28px));margin:52px auto 0}
+.paper{position:relative;padding:68px clamp(30px,9vw,76px) 72px;background:var(--paper)}
 .paper>*{position:relative;z-index:1}
 .paper>canvas{position:absolute;z-index:0;pointer-events:none;max-width:none}
 
-/* scroll.js draws the page onto the moving paper; the real text stays on top, unseen, so it can still be read aloud, selected and clicked */
+/* paper.js draws the page onto the moving paper; the real text stays on top, unseen, so it can still be read aloud, selected and clicked */
 .live .paper{background:none}
 .live .paper>*:not(canvas),.live .paper>*:not(canvas) *{color:transparent!important;background:none!important;border-color:transparent!important;text-decoration-color:transparent!important;outline-color:transparent;box-shadow:none!important}
 .live .paper img{opacity:0}
@@ -59,9 +49,10 @@ h2{font-weight:500;font-size:28px;line-height:1.2;letter-spacing:-.015em;margin:
 .go a{margin-right:22px}
 .mail{font-size:clamp(23px,4.4vw,32px);line-height:1.25;overflow-wrap:anywhere}
 
-footer{width:min(760px,calc(100% - 64px));margin:0 auto;padding:44px 0 40px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;font:400 14px/1.5 var(--sans);color:#c9d6c8}
+footer{width:min(760px,calc(100% - 64px));margin:0 auto;padding:40px 0 40px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;font:400 14px/1.5 var(--sans);color:#c9d6c8}
 footer a{text-decoration:none}
 footer a:hover{color:var(--gold)}
 footer a:focus-visible{outline-color:var(--gold)}
 footer svg{width:180px;height:16px;margin-left:auto;fill:none;stroke:var(--gold);stroke-width:1.4}
-@media(max-width:480px){body{font-size:17.5px}.rod{height:36px}footer svg{margin-left:0}}
+@media(max-width:480px){body{font-size:17.5px}footer svg{margin-left:0}}
+body{min-height:100vh}

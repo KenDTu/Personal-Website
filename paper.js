@@ -16,13 +16,15 @@ float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
 float fbm(vec2 p){ float s = 0., a = .5; for (int i=0;i<6;i++){ s += a*noise(p); p = mat2(1.6,1.2,-1.2,1.6)*p + 17.3; a *= .5; } return s; }
 `;
 const PAPER = NOISE + `
+uniform vec4 words[80]; uniform int count; float calm = 1.; // creases fade out behind writing
+float quiet(vec2 p){ float k = 1.; for (int i=0;i<count;i++){ vec4 b = words[i]; vec2 q = max(max(b.xy-p, p-b.zw), 0.); k = min(k, smoothstep(0., 14., length(q))); } return k; }
 // creases left by years of being rolled: long, broken, roughly level
 float crease(vec2 p, float gap, float k){
   float y = p.y + (fbm(vec2(p.x*.006, k))-.5)*16. + (noise(vec2(p.x*.09, k+p.y*.01))-.5)*2., c = floor(y/gap), s = 0.;
   for (float i=-1.;i<=1.;i++){ float n = c+i, at = (n+.15+.7*hash(vec2(n,k)))*gap, d = y-at;
     float on = smoothstep(.42,.66, noise(vec2(p.x*.008+n*9.1, n+k))) * hash(vec2(n,k+4.));
     s += on*exp(-d*d/1.1); }
-  return s; }
+  return s*mix(.12,1.,calm); }
 float height(vec2 p){
   float fibre = noise(vec2(p.x*.16+noise(p*.05)*3., p.y*1.1))*.5 + noise(vec2(p.x*1.1, p.y*.13+noise(p*.06)*3.))*.35;
   return fbm(p*.035)*3.4 + fbm(p*.22)*1.5 + fibre*.75 + noise(p*1.4)*.35 - crease(p, 46., 3.)*1.5 - crease(p, 131., 8.)*2.4; }
@@ -32,9 +34,11 @@ float side(float y, float k){ // how far the worn edge eats in
   return e + step(.45, hash(vec2(t,k+9.))) * (4.+13.*hash(vec2(t,k+2.))) * exp(-d/(2.5+7.*hash(vec2(t,k+5.)))); }
 void main(){
   vec2 p = vec2(gl_FragCoord.x, full.y*px-gl_FragCoord.y)/px - M; float W = size.x, H = size.y;
+  calm = quiet(p);
   float d = min(p.x-side(p.y,seed), W-p.x-side(p.y,seed+40.));
+  d = min(d, min(p.y-side(p.x,seed+80.), H-p.y-side(p.x,seed+120.)));
   float fray = (noise(vec2(p.x*.25, p.y*2.6))-.5)*3.2 + (noise(p*1.7)-.5)*1.4;
-  float a = smoothstep(-.5,.7,d+fray) * step(0.,p.y) * step(p.y,H);
+  float a = smoothstep(-.5,.7,d+fray);
   if (part == 0) {
     float m = fbm(p*vec2(.0045,.006)+seed), n = fbm(p*.028+4.);
     vec3 c = mix(vec3(.74,.59,.38), vec3(.90,.80,.605), smoothstep(.22,.68,m*.65+n*.38));
@@ -47,7 +51,6 @@ void main(){
     float grime = exp(-max(d,0.)/(10.+38.*fbm(vec2(p.y*.012,p.x*.02+seed)))); // handling dirt
     c = mix(c, vec3(.33,.22,.12), grime*(.32+.55*fbm(p*.05+9.)));
     c = mix(c, vec3(.80,.70,.52), smoothstep(3.4,.4,d+fray)*.55*noise(p*.5)); // torn, paler core
-    float roll = exp(-p.y/70.)+exp(-(H-p.y)/70.); c = mix(c, vec3(.45,.32,.18), roll*.22);
     o = vec4(c*a, a);
   } else if (part == 1) { // light raking across the surface
     float e = .75; float h = height(p); vec2 s = vec2(height(p+vec2(e,0.))-h, height(p+vec2(0.,e))-h)/e;
@@ -60,34 +63,6 @@ void main(){
     w = max(w, smoothstep(.735,.80,fbm(p*.24+50.))*.7);
     float k = clamp(w*.62,0.,.62)*a; o = vec4(vec3(.80,.69,.50)*k, k);
   }
-}`;
-const ROD = NOISE + `
-void main(){
-  vec2 p = vec2(gl_FragCoord.x, full.y*px-gl_FragCoord.y)/px; float cy = full.y*.5-5., in0 = 34.;
-  float e = min(p.x, full.x-p.x), v = p.y-cy, s = p.x < full.x*.5 ? 1. : 2.; vec2 g = vec2(p.x,v);
-  float lip = in0 + (fbm(vec2(v*.12, s*5.))-.5)*5.; bool cloth = e > lip;
-  float t = clamp(e/in0,0.,1.);
-  float r = cloth ? size.y*.5 - 1. + (fbm(vec2(p.x*.02,seed))-.5)*2.2 + (e < lip+7. ? -.8 : 0.)
-    : size.y*.5*(t < .6 ? .60+.36*sqrt(max(0.,1.-pow((t-.32)/.33,2.))) : t < .68 ? .56 : t < .80 ? .80 : .62);
-  if (!cloth && t < .02) r = 0.;
-  float a = smoothstep(.6,-.6,abs(v)-r); float y = clamp(v/max(r,1.),-1.,1.), ang = asin(y);
-  vec3 N = vec3(0.,y,sqrt(max(0.,1.-y*y))); if (!cloth) N = normalize(N+vec3((p.x<full.x*.5?-1.:1.)*smoothstep(.32,.0,t)*.9,0.,0.));
-  vec3 L = normalize(vec3(-.35,-.72,.6)), c; float spec;
-  if (cloth) {
-    vec2 q = vec2(p.x, ang*24.+seed*30.); float m = fbm(q*vec2(.012,.02)+seed), n = fbm(q*.06+3.);
-    c = mix(vec3(.60,.46,.29), vec3(.86,.75,.55), smoothstep(.25,.7,m*.6+n*.42));
-    c *= .93+.14*noise(q*1.1); c = mix(c, vec3(.42,.28,.15), smoothstep(.56,.74,fbm(q*.03+40.))*.4);
-    float line = smoothstep(.10,.0,abs(fract((ang+(fbm(vec2(p.x*.01,2.))-.5)*.16)*1.05+.3)-.5)*1.); c *= 1.-line*.32; // outer wrap of the roll
-    c *= mix(.42,1.,smoothstep(0.,16.,e-lip)); N.x += (fbm(q*.2)-.5)*.45; N.y += (fbm(q*.2+7.)-.5)*.45; N = normalize(N); spec = .03;
-  } else {
-    float f = fbm(vec2(p.x*.035+s*9., ang*5.)+fbm(vec2(p.x*.05,ang*2.))*1.4);
-    c = mix(vec3(.085,.04,.022), vec3(.36,.19,.10), smoothstep(.3,.72,f)); c *= .72+.5*noise(vec2(p.x*.25,ang*26.));
-    c = mix(c, vec3(.42,.31,.2), smoothstep(.66,.8,fbm(p*.3+s*20.))*.5); // knocks and wear
-    c *= 1.-.55*smoothstep(.035,.0,abs(t-.68))-.45*smoothstep(.03,.0,abs(t-.80)); spec = .34;
-  }
-  float dif = max(dot(N,L),0.), hl = pow(max(dot(N,normalize(L+vec3(0.,0.,1.))),0.),38.);
-  c = c*(.20+1.02*dif) + spec*hl*vec3(1.,.9,.75)*(.5+.8*noise(p*.7));
-  o = vec4(c*a,a);
 }`;
 const WALL = NOISE + `
 float tn(vec2 p, float n){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); // repeats seamlessly
@@ -104,10 +79,11 @@ function paint(code, w, h, scale, vars = {}) {
   const gl = cv.getContext('webgl2', { premultipliedAlpha: true }); if (!gl) return null;
   const p = gl.createProgram();
   for (const [t, src] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){ gl_Position = vec4(vec2(gl_VertexID%2,gl_VertexID/2)*4.-1.,0.,1.); }'], [gl.FRAGMENT_SHADER, code]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); }
-  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.warn('scroll:', gl.getProgramInfoLog(p), ...gl.getAttachedShaders(p).map(s => gl.getShaderInfoLog(s))); return null; }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.warn('paper:', gl.getProgramInfoLog(p), ...gl.getAttachedShaders(p).map(s => gl.getShaderInfoLog(s))); return null; }
   gl.useProgram(p); gl.viewport(0, 0, cv.width, cv.height);
   const u = n => gl.getUniformLocation(p, n);
   gl.uniform2f(u('full'), w, h); gl.uniform1f(u('px'), scale); gl.uniform1f(u('M'), vars.M || 0); gl.uniform1f(u('seed'), vars.seed || 0); gl.uniform2f(u('size'), ...(vars.size || [w, h]));
+  const w4 = (vars.words || []).slice(0, 80); if (w4.length) { gl.uniform4fv(u('words'), w4.flat()); gl.uniform1i(u('count'), w4.length); }
   const layers = (vars.parts || [0]).map(k => {
     gl.uniform1i(u('part'), k); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
     const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height; out.getContext('2d').drawImage(cv, 0, 0); return out;
@@ -115,18 +91,11 @@ function paint(code, w, h, scale, vars = {}) {
   gl.getExtension('WEBGL_lose_context')?.loseContext();
   return layers;
 }
-function dress() { // rollers and wall
-  const dpr = Math.min(2, Math.max(1, devicePixelRatio));
-  document.querySelectorAll('.rod').forEach((rod, i) => {
-    const w = rod.offsetWidth + 52, h = rod.offsetHeight + 14, made = paint(ROD, w, h, dpr, { size: [w, rod.offsetHeight], seed: 2 + i * 5 });
-    if (!made) return;
-    made[0].style.cssText = `position:absolute;left:-26px;top:-2px;width:${w}px;height:${h}px`;
-    rod.replaceChildren(made[0]); rod.classList.add('real');
-  });
-  if (!document.body.style.backgroundImage) {
-    const wall = paint(WALL, 640, 640, 1);
-    if (wall) document.body.style.backgroundRepeat = 'no-repeat,repeat', document.body.style.backgroundImage = `radial-gradient(90% 1000px at 42% 60px,rgba(255,236,190,.13),rgba(0,0,0,.34) 85%),url(${wall[0].toDataURL('image/jpeg', .85)})`;
-  }
+function dress() { // the wall behind
+  if (document.body.style.backgroundImage) return;
+  const wall = paint(WALL, 640, 640, 1); if (!wall) return;
+  document.body.style.backgroundRepeat = 'no-repeat,repeat';
+  document.body.style.backgroundImage = `radial-gradient(90% 1000px at 42% 60px,rgba(255,236,190,.13),rgba(0,0,0,.34) 85%),url(${wall[0].toDataURL('image/jpeg', .85)})`;
 }
 let weave;
 function silk(c) { // plain woven silk with a faint figured ground
@@ -211,10 +180,9 @@ function cloth(sheet, W, H, scale) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
   const fw = W + 2 * M, fh = H + 2 * M, nx = Math.ceil(fw / CELL) + 1, ny = Math.ceil(fh / CELL) + 1, N = nx * ny;
-  const rest = new Float32Array(N * 2), hold = new Float32Array(N), P = new Float32Array(N * 3), V = new Float32Array(N * 3), A = new Float32Array(N * 3), S = new Float32Array(N * 2);
+  const rest = new Float32Array(N * 2), P = new Float32Array(N * 3), V = new Float32Array(N * 3), A = new Float32Array(N * 3), S = new Float32Array(N * 2);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const k = j * nx + i, y = j / (ny - 1) * fh; rest[k * 2] = i / (nx - 1) * fw; rest[k * 2 + 1] = y;
-    const e = Math.max(0, Math.min(1, (Math.min(y - M, M + H - y) - 14) / 110)); hold[k] = e * e * (3 - 2 * e); // held still by the rollers
   }
   const idx = new Uint32Array((nx - 1) * (ny - 1) * 6);
   for (let j = 0, q = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + nx; idx.set([a, b, a + 1, a + 1, b, b + 1], q); q += 6; }
@@ -241,8 +209,8 @@ function cloth(sheet, W, H, scale) {
       A[q + 1] = (P[l + 1] + P[r + 1] + P[u + 1] + P[d + 1] - 4 * P[q + 1]) * .10 - P[q + 1] * .035 + fy;
       A[q + 2] = (P[l + 2] + P[r + 2] + P[u + 2] + P[d + 2] - 4 * P[q + 2]) * .20 - P[q + 2] * .022 + fz;
     }
-    for (let k = 0; k < N; k++) for (let a = 0, h = hold[k]; a < 3; a++) {
-      const q = k * 3 + a; V[q] = (V[q] + A[q]) * (a < 2 ? .8 : .86); P[q] = (P[q] + V[q]) * h;
+    for (let k = 0; k < N; k++) for (let a = 0; a < 3; a++) {
+      const q = k * 3 + a; V[q] = (V[q] + A[q]) * (a < 2 ? .8 : .86); P[q] += V[q];
       const e = Math.abs(V[q]) + Math.abs(P[q]) * .1; if (e > most) most = e;
     }
     cur.vx *= .8; cur.vy *= .8;
@@ -290,7 +258,8 @@ function build(still) {
   const scale = Math.min(2, Math.max(1, devicePixelRatio), Math.sqrt(12e6 / ((W + 2 * M) * (H + 2 * M))), 8000 / (H + 2 * M));
   const sheet = document.createElement('canvas'); sheet.width = Math.round((W + 2 * M) * scale); sheet.height = Math.round((H + 2 * M) * scale);
   const c = sheet.getContext('2d'); c.scale(scale, scale); c.translate(M, M);
-  const mat = paint(PAPER, W + 2 * M, H + 2 * M, scale, { M, size: [W, H], seed: 11, parts: [0, 1, 2] });
+  const words = [...document.querySelectorAll('.paper :is(h1,h2,h3,p,li,figcaption,.ways)')].map(e => { const b = e.getBoundingClientRect(); return [b.left - box.left, b.top - box.top, b.right - box.left, b.bottom - box.top]; });
+  const mat = paint(PAPER, W + 2 * M, H + 2 * M, scale, { M, size: [W, H], seed: 11, words, parts: [0, 1, 2] });
   const lay = (k, mode) => { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = mode; c.drawImage(mat[k], 0, 0); c.restore(); };
   if (mat) lay(0, 'source-over'); else { c.fillStyle = '#d9c393'; c.fillRect(0, 0, W, H); }
   drawPage(c, box);
