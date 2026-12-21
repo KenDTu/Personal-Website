@@ -1,11 +1,9 @@
-// Draws the page onto a sheet of aged paper, then lets the cursor push that sheet around like cloth.
-// If WebGL2 is missing, or the visitor prefers reduced motion, the same paper is shown without moving.
+// Draws the page onto a sheet of aged paper. If WebGL2 is missing, the sheet is a plain colour.
 (() => {
 const paper = document.querySelector('.paper');
 if (!paper) return;
-const root = document.documentElement, M = 70, CELL = 16;
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-let view, stop = () => {};
+const root = document.documentElement, M = 70;
+let view;
 
 // ---- materials, painted once per page load by small shaders
 const NOISE = `#version 300 es
@@ -147,112 +145,7 @@ function drawPage(c, box) {
   }
 }
 
-// ---- cloth
-const VS = `#version 300 es
-layout(location=0) in vec2 rest; layout(location=1) in vec3 off; layout(location=2) in vec2 slope;
-uniform vec2 size; uniform float shadow; out vec2 uv; out vec2 n;
-void main(){ uv = rest/size; n = slope;
-  vec2 p = rest + off.xy + shadow*vec2(5., 16. + off.z*.35);
-  gl_Position = vec4(p.x/size.x*2.-1., 1.-p.y/size.y*2., 0., 1.); }`;
-const FS = `#version 300 es
-precision highp float; in vec2 uv; in vec2 n; uniform sampler2D tex; uniform float shadow; out vec4 o;
-void main(){
-  if (shadow > .5) { o = vec4(0.,0.,0., textureLod(tex, uv, 4.5).a*.34); return; }
-  vec4 t = texture(tex, uv); vec3 N = normalize(vec3(-n, 1.));
-  float d = dot(N, normalize(vec3(-.45,-.6,.75))) - .707;
-  float s = 1. + (d > 0. ? d*.3 : d*.6);
-  o = vec4(min(t.rgb*s, vec3(t.a)), t.a); }`;
-
-function cloth(sheet, W, H, scale) {
-  const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { premultipliedAlpha: true, antialias: true });
-  if (!gl) return null;
-  cv.width = sheet.width; cv.height = sheet.height;
-  const prog = gl.createProgram();
-  for (const [t, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s); }
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-  gl.useProgram(prog);
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
-  gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-
-  const fw = W + 2 * M, fh = H + 2 * M, nx = Math.ceil(fw / CELL) + 1, ny = Math.ceil(fh / CELL) + 1, N = nx * ny;
-  const rest = new Float32Array(N * 2), P = new Float32Array(N * 3), V = new Float32Array(N * 3), A = new Float32Array(N * 3), S = new Float32Array(N * 2);
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-    const k = j * nx + i, y = j / (ny - 1) * fh; rest[k * 2] = i / (nx - 1) * fw; rest[k * 2 + 1] = y;
-  }
-  const idx = new Uint32Array((nx - 1) * (ny - 1) * 6);
-  for (let j = 0, q = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + nx; idx.set([a, b, a + 1, a + 1, b, b + 1], q); q += 6; }
-  const buf = (loc, n, data, use) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, use); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0); return b; };
-  buf(0, 2, rest, gl.STATIC_DRAW); const bp = buf(1, 3, P, gl.DYNAMIC_DRAW), bs = buf(2, 2, S, gl.DYNAMIC_DRAW);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
-  gl.uniform2f(gl.getUniformLocation(prog, 'size'), fw, fh); const uS = gl.getUniformLocation(prog, 'shadow');
-  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.viewport(0, 0, cv.width, cv.height);
-
-  const cur = { x: 0, y: 0, vx: 0, vy: 0, on: false, press: 0 };
-  let raf = 0, last = 0, bank = 0;
-  function step() {
-    const R2 = 2 * 85 * 85, goal = cur.on ? .3 + Math.min(.7, Math.hypot(cur.vx, cur.vy) / 14) : 0; // eases off when the cursor rests, so text stays readable
-    cur.press += (goal - cur.press) * .14;
-    let most = 0;
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-      const k = j * nx + i, q = k * 3, l = i ? q - 3 : q, r = i < nx - 1 ? q + 3 : q, u = j ? q - nx * 3 : q, d = j < ny - 1 ? q + nx * 3 : q;
-      let fx = 0, fy = 0, fz = 0;
-      if (cur.press > .002) {
-        const x = rest[k * 2] - cur.x, y = rest[k * 2 + 1] - cur.y, g = Math.exp(-(x * x + y * y) / R2) * cur.press;
-        if (g > .001) { fz = -1.3 * g; fx = x * g * .006 + cur.vx * g * .028; fy = y * g * .006 + cur.vy * g * .028; }
-      }
-      A[q] = (P[l] + P[r] + P[u] + P[d] - 4 * P[q]) * .10 - P[q] * .035 + fx;
-      A[q + 1] = (P[l + 1] + P[r + 1] + P[u + 1] + P[d + 1] - 4 * P[q + 1]) * .10 - P[q + 1] * .035 + fy;
-      A[q + 2] = (P[l + 2] + P[r + 2] + P[u + 2] + P[d + 2] - 4 * P[q + 2]) * .20 - P[q + 2] * .022 + fz;
-    }
-    for (let k = 0; k < N; k++) for (let a = 0; a < 3; a++) {
-      const q = k * 3 + a; V[q] = (V[q] + A[q]) * (a < 2 ? .8 : .86); P[q] += V[q];
-      const e = Math.abs(V[q]) + Math.abs(P[q]) * .1; if (e > most) most = e;
-    }
-    cur.vx *= .8; cur.vy *= .8;
-    return most;
-  }
-  function draw() {
-    const sx = 2 * fw / (nx - 1), sy = 2 * fh / (ny - 1);
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-      const k = j * nx + i;
-      S[k * 2] = (P[(i < nx - 1 ? k + 1 : k) * 3 + 2] - P[(i ? k - 1 : k) * 3 + 2]) / sx;
-      S[k * 2 + 1] = (P[(j < ny - 1 ? k + nx : k) * 3 + 2] - P[(j ? k - nx : k) * 3 + 2]) / sy;
-    }
-    gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferSubData(gl.ARRAY_BUFFER, 0, P);
-    gl.bindBuffer(gl.ARRAY_BUFFER, bs); gl.bufferSubData(gl.ARRAY_BUFFER, 0, S);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    for (const s of [1, 0]) { gl.uniform1f(uS, s); gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_INT, 0); }
-  }
-  function frame(t) {
-    bank = Math.min(50, bank + (last ? t - last : 16.7)); last = t;
-    let most = 1; while (bank >= 16) { most = step(); bank -= 16; }
-    draw();
-    if (most > .02) raf = requestAnimationFrame(frame); else { raf = 0; last = 0; }
-  }
-  const wake = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
-  function move(e) {
-    const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-    const on = x > M - 20 && x < fw - M + 20 && y > M && y < fh - M;
-    if (on && cur.on) { cur.vx += (x - cur.x) * .3; cur.vy += (y - cur.y) * .3; const v = Math.hypot(cur.vx, cur.vy); if (v > 32) { cur.vx *= 32 / v; cur.vy *= 32 / v; } }
-    if (on || cur.on) wake();
-    cur.x = x; cur.y = y; cur.on = on;
-  }
-  const leave = () => { cur.on = false; wake(); };
-  addEventListener('pointermove', move, { passive: true }); addEventListener('pointerup', e => e.pointerType !== 'mouse' && leave()); addEventListener('pointercancel', leave); root.addEventListener('pointerleave', leave);
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); build(true); });
-  draw();
-  return { cv, ripple() { for (let k = 0; k < N; k++) V[k * 3 + 2] -= 2 * Math.exp(-((rest[k * 2 + 1] - M - 170) ** 2) / 9000); wake(); },
-    stop() { cancelAnimationFrame(raf); removeEventListener('pointermove', move); removeEventListener('pointercancel', leave); root.removeEventListener('pointerleave', leave); } };
-}
-
-let first = true;
-function build(still) {
-  stop(); stop = () => {};
+function build() {
   root.classList.remove('live'); view?.remove();
   const box = paper.getBoundingClientRect(), W = box.width, H = box.height;
   const scale = Math.min(2, Math.max(1, devicePixelRatio), Math.sqrt(12e6 / ((W + 2 * M) * (H + 2 * M))), 8000 / (H + 2 * M));
@@ -265,19 +158,15 @@ function build(still) {
   drawPage(c, box);
   if (mat) { lay(2, 'source-atop'); lay(1, 'multiply'); }
   dress();
-  const moving = still === true || calm.matches ? null : cloth(sheet, W, H, scale);
-  view = moving ? moving.cv : sheet; stop = moving ? moving.stop : stop;
+  view = sheet;
   view.setAttribute('aria-hidden', 'true');
   view.style.cssText = `left:${-M}px;top:${-M}px;width:${W + 2 * M}px;height:${H + 2 * M}px`;
   paper.prepend(view); root.classList.add('live');
-  if (moving && first) moving.ripple();
-  first = false;
 }
 const images = [...paper.querySelectorAll('img')].map(i => i.decode().catch(() => {}));
 Promise.all([document.fonts.ready, ...images]).then(() => {
   build();
   let size = paper.offsetWidth + 'x' + paper.offsetHeight, wait;
   new ResizeObserver(() => { const s = paper.offsetWidth + 'x' + paper.offsetHeight; if (s === size) return; size = s; clearTimeout(wait); wait = setTimeout(build, 150); }).observe(paper);
-  calm.addEventListener('change', () => build());
 });
 })();

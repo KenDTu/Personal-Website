@@ -11,9 +11,9 @@ img{display:block;max-width:100%}
 .page{position:relative;width:min(760px,calc(100% - 28px));margin:52px auto 0}
 .paper{position:relative;padding:68px clamp(30px,9vw,76px) 72px;background:var(--paper)}
 .paper>*{position:relative;z-index:1}
-.paper>canvas{position:absolute;z-index:0;pointer-events:none;max-width:none}
+.paper>canvas{position:absolute;z-index:0;pointer-events:none;max-width:none;filter:drop-shadow(5px 15px 11px rgba(0,0,0,.36))}
 
-/* paper.js draws the page onto the moving paper; the real text stays on top, unseen, so it can still be read aloud, selected and clicked */
+/* paper.js draws the page onto the paper; the real text stays on top, unseen, so it can still be read aloud, selected and clicked */
 .live .paper{background:none}
 .live .paper>*:not(canvas),.live .paper>*:not(canvas) *{color:transparent!important;background:none!important;border-color:transparent!important;text-decoration-color:transparent!important;outline-color:transparent;box-shadow:none!important}
 .live .paper img{opacity:0}
