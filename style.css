@@ -56,6 +56,3 @@ footer a:focus-visible{outline-color:var(--gold)}
 footer svg{width:180px;height:16px;margin-left:auto;fill:none;stroke:var(--gold);stroke-width:1.4}
 @media(max-width:480px){body{font-size:17.5px}footer svg{margin-left:0}}
 body{min-height:100vh}
-.mute{position:absolute;top:10px;right:14px;z-index:2;padding:6px 10px;border:0;border-radius:4px;background:none;color:#dbe6da;font:400 14px/1.4 var(--sans);cursor:pointer}
-.mute:hover{color:var(--gold)}
-.mute:focus-visible{outline:2px solid var(--gold)}
