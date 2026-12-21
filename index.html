@@ -82,7 +82,7 @@ footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 <body>
 
 <nav><div class="w">
-  <a class="me" href="#top">Ken Tu</a>
+  <a class="me" href="/">Ken Tu</a>
   <a class="hide u" href="#about">About</a><a class="hide u" href="#now">Now</a><a class="hide u" href="#writing">Writing</a><a class="hide u" href="#contact">Contact</a>
   <a class="pf" id="gh-nav" href="https://github.com/KenDTu">GitHub <span class="arr">↗</span></a>
 </div></nav>
@@ -163,5 +163,12 @@ footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 </div></section>
 
 <footer><div class="w"><span>© 2026 Ken Tu</span><span>Claremont, California</span></div></footer>
+<script>
+{
+// Keep the address bar clean: "Ken Tu" scrolls to the top without adding /#top.
+if(location.hash==='#top')history.replaceState(null,'',location.pathname+location.search);
+document.querySelector('nav .me').addEventListener('click',e=>{e.preventDefault();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(location.hash)history.replaceState(null,'',location.pathname+location.search)});
+}
+</script>
 </body>
 </html>
