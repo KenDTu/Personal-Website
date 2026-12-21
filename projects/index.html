@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects | Ken Tu</title>
+<meta name="description" content="Hardware and embedded projects by Ken Tu, including an object-tracking robot with an FPGA drive system.">
+<meta name="theme-color" content="#1c3a32">
+<link rel="icon" href="/images/seal.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Spectral:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<script src="/scroll.js" defer></script>
+</head>
+<body>
+<main class="scroll">
+<svg class="cord" viewBox="0 0 400 74" aria-hidden="true"><path d="M70 78Q136 42 197 13M203 13Q264 42 330 78"/><path d="M70 78Q136 42 197 13M203 13Q264 42 330 78"/><path d="M70 78Q136 42 197 13M203 13Q264 42 330 78"/><circle cx="200" cy="12" r="7"/><circle cx="198" cy="10" r="3"/></svg>
+<div class="rod" aria-hidden="true"></div>
+<div class="paper">
+<nav class="ways" aria-label="Site"><a href="/">Home</a> <a href="/projects/" aria-current="page">Projects</a> <a href="/contact/">Contact</a></nav>
+<div class="mount"><div class="hills"><img src="/images/mei-qing-1690.jpg" width="1800" height="1165" alt=""></div></div>
+<div class="text">
+  <h1>Projects</h1>
+  <article class="work" id="robot">
+    <figure class="shot"><img src="/images/robot.jpg" width="1200" height="1041" alt="A four-wheeled robot with mecanum wheels, a breadboard of jumper wires, and two small cameras at the front."></figure>
+    <h2>Object-tracking robot</h2>
+    <p class="meta">With Ivan Jimenez Pineda. SystemVerilog, C, SPI. Fall 2026.</p>
+    <p>A robot that moves in any direction on mecanum wheels. You can drive it from a web page with live video, or let it follow an object by itself.</p>
+    <p>I led the FPGA design: the wheel drive, the encoder decoding, and the speed readings for each wheel. If good commands stop arriving for 200 ms, a hardware watchdog stops the motors.</p>
+    <p class="go"><a href="https://kendtu.github.io/E155-Final-Project-/">Read the write-up</a> <a href="https://github.com/KenDTu/E155-Final-Project-">See the code</a></p>
+  </article>
+  <article class="work" id="labs">
+    <h2>Microprocessor labs</h2>
+    <p class="meta">E155 at Harvey Mudd. FPGA and STM32 microcontroller.</p>
+    <ul class="labs">
+      <li><a href="https://kendtu.github.io/E155-Portfolio/labs/lab2/lab2.html">Display and keypad scanner</a><span>Two seven-segment displays driven from one set of FPGA pins.</span></li>
+      <li><a href="https://kendtu.github.io/E155-Portfolio/labs/lab4/lab4.html">Digital audio</a><span>Für Elise, played with square waves from two hardware timers.</span></li>
+      <li><a href="https://kendtu.github.io/E155-Portfolio/labs/lab5/lab5.html">Motor speed with interrupts</a><span>Reading a quadrature encoder to measure how fast a motor turns.</span></li>
+    </ul>
+    <p class="go"><a href="https://kendtu.github.io/E155-Portfolio/">See the full portfolio</a></p>
+  </article>
+</div>
+</div>
+<div class="rod foot" aria-hidden="true"></div>
+</main>
+<footer>
+  <span>© 2026 Ken Tu</span>
+  <a href="https://github.com/KenDTu">GitHub</a>
+  <a href="https://www.linkedin.com/in/kendtu/">LinkedIn</a>
+  <svg viewBox="0 0 180 16" aria-hidden="true"><path d="M0 14H15V2H30V14H45V2H60V14H75V2H90V14H105V2H120V14H135V2H150V14H165V2H180"/></svg>
+</footer>
+</body>
+</html>
