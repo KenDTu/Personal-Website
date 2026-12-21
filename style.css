@@ -57,6 +57,7 @@ h2{font-weight:500;font-size:28px;line-height:1.2;letter-spacing:-.015em;margin:
 .labs a{font-weight:500}
 .labs span{display:block;color:var(--mute);font-size:17px;line-height:1.5}
 .go a{margin-right:22px}
+.mail{font-size:clamp(23px,4.4vw,32px);line-height:1.25;overflow-wrap:anywhere}
 
 footer{width:min(760px,calc(100% - 64px));margin:0 auto;padding:44px 0 40px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;font:400 14px/1.5 var(--sans);color:#c9d6c8}
 footer a{text-decoration:none}
