@@ -71,7 +71,7 @@ float tf(vec2 u){ float s = 0., a = .5, n = 14.; for (int i=0;i<6;i++){ s += a*t
 void main(){ vec2 u = gl_FragCoord.xy/(full*px); float e = 1./(full.x*px), h = tf(u);
   vec2 s = vec2(tf(u+vec2(e,0.))-h, tf(u+vec2(0.,e))-h)/e*.011;
   float l = dot(normalize(vec3(-s,1.)), normalize(vec3(-.5,.6,.75)));
-  vec3 c = mix(vec3(.085,.165,.138), vec3(.12,.215,.18), smoothstep(.3,.85,h));
+  vec3 c = mix(vec3(.10,.33,.235), vec3(.15,.42,.31), smoothstep(.3,.85,h));
   o = vec4(c*(.45+.85*l),1.); }`;
 
 function paint(code, w, h, scale, vars = {}) {
