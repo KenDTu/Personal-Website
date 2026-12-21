@@ -95,17 +95,6 @@ function dress() { // the wall behind
   document.body.style.backgroundRepeat = 'no-repeat,repeat';
   document.body.style.backgroundImage = `radial-gradient(90% 1000px at 42% 60px,rgba(255,236,190,.13),rgba(0,0,0,.34) 85%),url(${wall[0].toDataURL('image/jpeg', .85)})`;
 }
-let weave;
-function silk(c) { // plain woven silk with a faint figured ground
-  if (weave) return weave;
-  const t = document.createElement('canvas'), n = 48; t.width = t.height = n * 2; const x = t.getContext('2d'); x.scale(2, 2);
-  for (let j = 0; j < n; j += 1.5) for (let i = 0; i < n; i += 1.5) {
-    const over = (Math.round(i / 1.5) + Math.round(j / 1.5)) % 2, u = Math.abs(((i + j) % 24) - 12), v = Math.abs(((i - j + 48) % 24) - 12), fig = u < 1.6 || v < 1.6 || (u > 10 && v > 10);
-    x.fillStyle = over ? `rgba(255,248,214,${fig ? .24 : .10})` : `rgba(30,26,8,${fig ? .10 : .22})`; x.fillRect(i, j, 1.5, 1.5);
-  }
-  const p = c.createPattern(t, 'repeat'); p.setTransform(new DOMMatrix().scale(.5)); return weave = p;
-}
-
 // ---- the words and pictures, copied from the real page layout
 function drawPage(c, box) {
   const at = e => { const b = e.getBoundingClientRect(); return [b.left - box.left, b.top - box.top, b.width, b.height]; };
@@ -114,14 +103,12 @@ function drawPage(c, box) {
     if (e.tagName === 'CANVAS') continue;
     const s = getComputedStyle(e), [x, y, w, h] = at(e);
     if (seen(s.backgroundColor)) { c.fillStyle = s.backgroundColor; c.beginPath(); c.roundRect(x, y, w, h, parseFloat(s.borderRadius) || 0); c.fill(); }
-    if (e.classList.contains('mount')) { c.fillStyle = silk(c); c.fillRect(x, y, w, h); c.strokeStyle = 'rgba(45,32,14,.4)'; c.lineWidth = 1; c.strokeRect(x, y, w, h); }
     if (parseFloat(s.borderTopWidth)) { c.fillStyle = s.borderTopColor; c.fillRect(x, y, w, 1); }
     if (parseFloat(s.borderBottomWidth)) { c.fillStyle = s.borderBottomColor; c.fillRect(x, y + h - 1, w, 1); }
     if (e.tagName === 'IMG' && e.naturalWidth) {
       c.save(); c.beginPath(); c.rect(...at(e.parentElement)); c.clip(); c.drawImage(e, x, y, w, h);
       c.globalCompositeOperation = 'multiply'; c.fillStyle = '#ece3d0'; c.fillRect(x, y, w, h); c.restore();
     }
-    if (e.classList.contains('seal')) { c.strokeStyle = s.color; c.lineWidth = 1; c.strokeRect(x + 3.5, y + 3.5, w - 7, h - 7); }
   }
   const walk = document.createTreeWalker(paper, NodeFilter.SHOW_TEXT), range = document.createRange();
   c.textBaseline = 'alphabetic';
