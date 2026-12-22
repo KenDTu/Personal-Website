@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiplexed Seven Segment Display and Functioning Keypad Scanner | Ken Tu</title>
+<meta name="description" content="Driving two seven-segment displays from one set of FPGA pins, and scanning the rows of a keypad.">
+<meta name="theme-color" content="#165d96">
+<link rel="icon" href="/images/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Spectral:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<script src="/paper.js" defer></script>
+<script src="/fold.js" defer></script>
+</head>
+<body>
+<main class="page">
+<div class="paper">
+<nav class="ways" aria-label="Site"><a href="/">Home</a> <a href="/projects/">Projects</a> <a href="/contact/">Contact</a></nav>
+<article class="text writeup">
+<h1>Multiplexed Seven Segment Display and Functioning Keypad Scanner</h1>
+<h2>Introduction</h2>
+<p>In this lab, I implement a time-multiplexing scheme to drive two seven-segment displays with a single set of FPGA I/O pins and installed a keypad and verified that the correct logical signals pass through it. The time-multiplexing scheme drives two independent alphanumeric symbols onto the two seven-segment using one on-board DIP switch and one off-board DIP switch.</p>
+<h2>Design and Testing Methodology</h2>
+<p>This section will explain the design of a multiplexed seven segment display and the functionality of the keypad scanner.</p>
+<p>The multiplexed 7-segment display screen has two 7 segment LED displays side by side. The effect is the human eye sees two independent alphanumeric representations (i.e., numbers or letters). However, what actually happens is that the same alphanumeric symbol is output to both LEDs, but only one of the LEDs is lit at a time. The design is as follows. Two switches <code>[3:0] switchLeft</code> and <code>[3:0] switchRight</code> the nibbles which decide which LEDs should be lit on on the seven-segment display such that its corresponding hexadecimal representation is output. The <code>switchLeft</code> and <code>switchRight</code> are chosen as datapaths from a mux using the signal <code>leftHex</code> to decide whether you want to output to both seven-segments the <code>leftSwitch</code>’s hexadecimal or the <code>rightSwitch</code>’s hexademical value and fed into my <code>sevenseg.sv</code> module to output the pattern of LED required. Next, a wire drives the left seven-segment display on and another wire drives the right seven-segment display. These wires are given logic such than when one is on the other is off therefore resulting in onto one of the LEDs being lit at once. Then a counter with reset, enable, and a max count functionality is used to set the frequency at which mux chooses the left or right hexadecimal value. The counter is fed an internal clock from the FPGA’s HSOSC IP block and once this counter reaches a specified max count, the counter is reset.</p>
+<p>The keypad scanner asserts a signal for each row of the keyboard using a counter from its scanner module. A <code>scanner</code> module was implemented with an instantiated scanner to count up to a maximum value. Then as the <code>counter</code> value ticks up to a <code>max</code> value the rows are asserts of a quarter of the cycle time of the counter each. This was done using <code>counter &lt; max/4</code>, <code>max/4 &lt; counter &amp;&amp; counter &lt; max/2</code>, <code>max/2 &lt; counter &amp;&amp; counter &lt; 3*max/4</code>, <code>3*max/4 &lt; counter &amp;&amp; counter &lt; max</code> logic where a specified row was asserted. TN2106 NMOS transistor was used to turn off and on the signal going into each row of the keypad. Then the column signals where fed as input into the FPGA. And these column signals where negated to provide an output signal to the LED in the form of <code>[3:0] keyLead</code>.</p>
+<p>I used the openFPGA to upload my program to the FPGA. In my local terminal, I input the commandline <code>openFPGALoader -b ice40_generic -c ft232  -f &lt;/path/to/bin_filename.bin&gt;</code> to program my FPGA. For this project, I also had to short my UPduino and +5V in located on J3 of the PCB in order to provide power to the board.</p>
+<h2>Technical Documentation</h2>
+<p>The source code for the project can be found in the associated <a href="https://github.com/KenDTu/E155-Portfolio">Github repository</a>. Below you can see my multiplexing and keyboard section block diagrams.</p>
+<figure class="fig"><a href="multiplexing-block-diagram.jpg"><img src="multiplexing-block-diagram.jpg" width="2000" height="1392" loading="lazy" alt="Hand-drawn block diagram of the display multiplexing module."></a>
+<figcaption>Figure 1: Multiplexing section block diagram for the synthesis of the top module</figcaption></figure>
+<figure class="fig"><a href="keypad-block-diagram.jpg"><img src="keypad-block-diagram.jpg" width="2000" height="1384" loading="lazy" alt="Hand-drawn block diagram of the keypad scanning module."></a>
+<figcaption>Figure 2: Keyboard section block diagram for the synthesis of the top module</figcaption></figure>
+<p>The multiplexing block diagram in Figure 1 demonstrates the overall architecture of the design. The top-level module top includes three submodules: the high-speed oscillator block (HSOSC), the counter module (which acts as a clock divider), and the seven segment module. We also include a small logic block for when the signal reaches its half its maximum value.</p>
+<p>The keypad block diagram in Figure 2 has a top module consisting of the same modules as the multiplexing block diagram but also include a new module – scanner which provides the assertion to the rows of the keypad.</p>
+<p>In the next section, each schematic for the circuits are drawn.</p>
+<h2>SystemVerilog Code for the Scanner and Keypad Module</h2>
+<p>Keypad module.</p>
+<details><summary>Code</summary>
+<pre tabindex="0"><code>// Author: Ken Tu
+// Email: ktu@g.hmc.edu
+// Date of Creation: 09/20/2026
+// Top Module to instantiate HSOSC, counter, seven-segment, and scanner module
+`timescale 1 ns/1 ps
+// alter the counterWidth from 18 to 22
+// alter the max from 249_999 to 5_999_999
+module lab2_ktu #(parameter max = 5_999_999, parameter counterWidth = 24)
+       (input logic [3:0] switchLeft, // the four DIP switches (on the board, SW6)
+        output logic [3:0] switchRight, // the off board DIP switch
+        input logic [3:0] column, // columns into FPGA
+        input logic reset, // switch for reset on the board
+        input logic enable, // switch for enable on the board
+        output logic [2:0] led,   // 3 LEDs (you may use the on-board LEDs)
+        output logic [6:0] seg,   // the segments of a common-anode 7-segment display
+        output leftHex, // to toggle the left seven segment power
+        output rightHex, // to toggle the right seven segment power
+        output [3:0] keyLead  // to toggle the LEDs
+);
+  logic [3:0] s;
+    logic int_osc;
+    logic [counterWidth:0] counter;
+
+    // Internal high-speed oscillator
+    HSOSC #(.CLKHF_DIV(2&#39;b01))
+        hf_osc (.CLKHFPU(1&#39;b1), .CLKHFEN(1&#39;b1), .CLKHF(int_osc));
+    
+    // Instantiating Counter to oscillate the l
+    counter counter1(.clk(int_osc), .reset(reset), .enable(enable), .counter(counter));
+    sevenseg sevensegData(.s(s), .segments(seg));
+    
+    // assign leftHex = (counter &gt; max/2);
+    assign leftHex = (counter &lt; max/2);
+    assign rightHex = ~leftHex; // if rightHex is on then leftHex should be off
+    
+    assign s = leftHex ? switchLeft : switchRight;
+    
+    // switchRight[3] - P4, switchRight[2] - P48, switchRight[1] - P47, switchRight[0] - P2
+    
+    // pin assignments from lab 1 to verify
+    //  Assign LED output
+    assign led[0] = switchLeft[1] ^ switchLeft[0];
+    assign led[1] = switchLeft[3] &amp;&amp; switchLeft[2];
+    assign led[2] = (counter &lt; max/2);
+    
+    // SCANNER
+    scanner scanner(.clk(int_osc), .reset(reset), .enable(enable), .switchRight(switchRight));
+    assign keyLead = ~column;
+    
+endmodule</code></pre></details>
+<p>Scanner module.</p>
+<details><summary>Code</summary>
+<pre tabindex="0"><code>// Author: Ken TU 
+// Email: ktu@g.hmc.edu
+// Date of Creation: 09/22/2026
+// Scanner module for the scanning section for lab 2
+`timescale 1 ns/1 ps
+module scanner #(parameter counterWidth = 25, parameter max = 8_999_999)
+              (input  logic       clk, // when instantiating pass int_osc
+               input  logic       reset,
+               input  logic       enable,
+               // input  logic [3:0] column, // when instantiating pass off-board switchRight
+               output logic [3:0] switchRight   // drives the 4 NPN gates and performs the row scanning AKA row
+               // output logic [3:0] keyLead // off-board LED shows the pressed column
+);
+    logic [counterWidth-1:0] counter; // this logic must toggle at 2Hz
+
+    counter #(.counterWidth(counterWidth), .max(max)) counterScanner(.clk(clk), .reset(reset), .enable(enable), .counter(counter));
+    
+    always_ff @(posedge clk) // , negedge reset
+        begin
+            // if (counter == 999_999) rowNum &lt;= rowNum + 1; // 
+            if (counter &lt; max/4) 
+                switchRight = 4&#39;b0001; // R0
+            else if (max/4 &lt; counter &amp;&amp; counter &lt; max/2) 
+                switchRight = 4&#39;b0010; // R1
+            else if (max/2 &lt; counter &amp;&amp; counter &lt; 3*max/4) 
+                switchRight = 4&#39;b0100; // R1
+            else if (3*max/4 &lt; counter &amp;&amp; counter &lt; max) 
+                switchRight = 4&#39;b1000; // R2
+            else 
+                switchRight = 4&#39;b1111;
+        end
+        
+endmodule</code></pre></details>
+<h2>Schematic</h2>
+<figure class="fig"><a href="multiplexing-schematic.jpg"><img src="multiplexing-schematic.jpg" width="2000" height="1250" loading="lazy" alt="Hand-drawn schematic of the FPGA driving a dual seven segment display."></a>
+<figcaption>Figure 3: Multiplexing Schematic</figcaption></figure>
+<figure class="fig"><a href="keypad-schematic.jpg"><img src="keypad-schematic.jpg" width="2000" height="1250" loading="lazy" alt="Hand-drawn schematic of the FPGA, four transistors and the keypad."></a>
+<figcaption>Figure 4: Keypad Schematic</figcaption></figure>
+<p>Figures 3 and 4 show the multiplexing and keypad schematics respectively. Current-limited resistors were also used to prevent the yellow LED lights from blowing up.</p>
+<h2>Results and Discussion</h2>
+<p>The design achieved all of its intended design purposes. The row assertion of the LED through the keypad are working and the multiplexing are functional.</p>
+<h3>Testbench Simulation</h3>
+<p>The design met the specifications for the keypad and the multiplexing functionality. The keypad’s enable and reset functionality are also working.</p>
+<figure class="fig"><a href="top-module-waveforms.jpg"><img src="top-module-waveforms.jpg" width="2000" height="436" loading="lazy" alt="Simulation waveforms for the top module."></a>
+<figcaption>Figure 5: Keypad and multiplexing top module simulation square waves</figcaption></figure>
+<figure class="fig"><a href="top-module-messages.jpg"><img src="top-module-messages.jpg" width="1328" height="1042" loading="lazy" alt="Simulation transcript for the top module with every check marked passed."></a>
+<figcaption>Figure 6: Keypad and multiplexing seven-segment top module simulation messages</figcaption></figure>
+<figure class="fig"><a href="scanner-waveforms.jpg"><img src="scanner-waveforms.jpg" width="2000" height="332" loading="lazy" alt="Simulation waveforms for the scanner module."></a>
+<figcaption>Figure 7: Scanner top module simulation square waves</figcaption></figure>
+<figure class="fig"><a href="scanner-messages.png"><img src="scanner-messages.png" width="912" height="560" loading="lazy" alt="Simulation transcript for the scanner module with every check marked passed."></a>
+<figcaption>Figure 8: Scanner top module simulation messages</figcaption></figure>
+<h2>Conclusion</h2>
+<p>The design successfully produces SystemVerilog files and project synthesis to multiplex a dual seven-segment display and a scanner module to interrogate rows on a keypad. In total I spent 70 hours on this lab.</p>
+<h2>AI Prototype Summary</h2>
+<p>For this lab, students were tasked to ask AI to “Write SystemVerilog HDL to time multiplex a single seven segment decoder (that decodes from four bits to a common anode seven segment display) to decode two sets of input bits and drive two sets of seven output bits.” We were told to prompt our favorite LLM and I used Claude.ai.</p>
+<p>Claude generated the following piece of code.</p>
+<details><summary>Code</summary>
+<pre tabindex="0"><code>// -----------------------------------------------------------------------------
+// seg7_decoder
+// Combinational 4-bit hex -&gt; 7-segment decoder for a COMMON ANODE display.
+// Segments are active-low (0 = lit).  seg = {g,f,e,d,c,b,a}
+// -----------------------------------------------------------------------------
+module seg7_decoder (
+    input  logic [3:0] bin,
+    output logic [6:0] seg      // {g,f,e,d,c,b,a}, active low
+);
+    always_comb begin
+        unique case (bin)
+            4&#39;h0:    seg = 7&#39;b100_0000;
+            4&#39;h1:    seg = 7&#39;b111_1001;
+            4&#39;h2:    seg = 7&#39;b010_0100;
+            4&#39;h3:    seg = 7&#39;b011_0000;
+            4&#39;h4:    seg = 7&#39;b001_1001;
+            4&#39;h5:    seg = 7&#39;b001_0010;
+            4&#39;h6:    seg = 7&#39;b000_0010;
+            4&#39;h7:    seg = 7&#39;b111_1000;
+            4&#39;h8:    seg = 7&#39;b000_0000;
+            4&#39;h9:    seg = 7&#39;b001_0000;
+            4&#39;hA:    seg = 7&#39;b000_1000;
+            4&#39;hB:    seg = 7&#39;b000_0011;
+            4&#39;hC:    seg = 7&#39;b100_0110;
+            4&#39;hD:    seg = 7&#39;b010_0001;
+            4&#39;hE:    seg = 7&#39;b000_0110;
+            4&#39;hF:    seg = 7&#39;b000_1110;
+            default: seg = 7&#39;b111_1111;  // all off
+        endcase
+    end
+endmodule</code></pre></details>
+<details><summary>Code</summary>
+<pre tabindex="0"><code>// -----------------------------------------------------------------------------
+// seg7_tdm
+// Shares ONE seg7_decoder between two 4-bit inputs.
+//
+// A 1-bit phase counter toggles every clock.  It selects which input nibble is
+// fed to the decoder, and the decoder result is captured into the output
+// register belonging to that input.  Each output register therefore updates
+// every 2 clocks and holds its value in between, so seg_a and seg_b are both
+// stable, continuously valid 7-bit outputs.
+//
+// Latency: a change on in_a/in_b appears on seg_a/seg_b within 2 clocks.
+// -----------------------------------------------------------------------------
+module seg7_tdm (
+    input  logic       clk,
+    input  logic       rst_n,    // active-low async reset
+    input  logic [3:0] in_a,
+    input  logic [3:0] in_b,
+    output logic [6:0] seg_a,    // common anode, active low
+    output logic [6:0] seg_b
+);
+    logic       phase;           // 0 -&gt; channel A, 1 -&gt; channel B
+    logic [3:0] mux_out;
+    logic [6:0] dec_out;
+ 
+    // Time-multiplex the input to the single decoder
+    assign mux_out = phase ? in_b : in_a;
+ 
+    // The one shared decoder
+    seg7_decoder u_dec (
+        .bin (mux_out),
+        .seg (dec_out)
+    );
+ 
+    // Phase counter and output capture registers
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            phase &lt;= 1&#39;b0;
+            seg_a &lt;= 7&#39;b111_1111;   // blank
+            seg_b &lt;= 7&#39;b111_1111;
+        end else begin
+            phase &lt;= ~phase;
+            if (!phase) seg_a &lt;= dec_out;
+            else        seg_b &lt;= dec_out;
+        end
+    end
+endmodule</code></pre></details>
+<p>From the code generated and comparing with own code, the seg7_decoder is correct and generated pretty much 1-1 accuracy with my own code using an <code>always_comb</code>, however, what is unique is the use of the <code>unique case</code> rather than just the <code>case</code> keyword which I have never seen before. Researching the difference in meaning online I find that “case on its own implements sequential priority logic, whereas unique case tells your tools that the branches are completely independent and parallel.” I think <code>unique case</code> is true for our use case but <code>case</code> is also sufficient. I don’t think it makes a difference in logic when outputing the desired seven-segment display. The main difference is the implementation of the multiplexing. The AI version does not make use of a counter module.</p>
+<p>With these results, I would trust Claude to help tackles more trivial, simple and fatiguing tasks which are unique.</p>
+<p class="go"><a href="/projects/">All projects</a></p>
+</article>
+</div>
+</main>
+<footer>
+  <span>© 2026 Ken Tu</span>
+  <a href="https://github.com/KenDTu">GitHub</a>
+  <a href="https://www.linkedin.com/in/kendtu/">LinkedIn</a>
+  <svg viewBox="0 0 180 16" aria-hidden="true"><path d="M0 14H15V2H30V14H45V2H60V14H75V2H90V14H105V2H120V14H135V2H150V14H165V2H180"/></svg>
+</footer>
+</body>
+</html>

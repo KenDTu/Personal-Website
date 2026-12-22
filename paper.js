@@ -26,9 +26,9 @@ void main(){
   c += grain*vec3(.125,.13,.14)*(.8+.5*smoothstep(70.,0.,d));                  // .125 etc. set how strong it is
   o = vec4(c*a, a);
 }`;
-let view;
-function build() {
-  const W = paper.offsetWidth, H = paper.offsetHeight, w = W + 2 * M, h = H + 2 * M;
+let view, drawn = 0;
+function build(H = paper.offsetHeight) {
+  const W = paper.offsetWidth, w = W + 2 * M, h = H + 2 * M;
   const scale = Math.min(2, Math.max(1, devicePixelRatio), 8000 / h);
   const cv = document.createElement('canvas'); cv.width = Math.round(w * scale); cv.height = Math.round(h * scale);
   const gl = cv.getContext('webgl2', { premultipliedAlpha: true }); if (!gl) return;
@@ -45,9 +45,13 @@ function build() {
   gl.getExtension('WEBGL_lose_context')?.loseContext();
   sheet.setAttribute('aria-hidden', 'true');
   sheet.style.cssText = `left:${-M}px;top:${-M}px;width:${w}px;height:${h}px`;
-  view?.remove(); view = sheet; paper.prepend(sheet); paper.classList.add('torn');
+  view?.remove(); view = sheet; paper.prepend(sheet); paper.classList.add('torn'); drawn = H; trim();
 }
+// While a drop-down is moving, hide the part of the sheet the page does not reach.
+function trim() { if (view) view.style.clipPath = drawn > paper.offsetHeight ? `inset(0 0 ${drawn - paper.offsetHeight}px 0)` : ''; }
 build();
 let size = paper.offsetWidth + 'x' + paper.offsetHeight, wait;
-new ResizeObserver(() => { const s = paper.offsetWidth + 'x' + paper.offsetHeight; if (s === size) return; size = s; clearTimeout(wait); wait = setTimeout(build, 100); }).observe(paper);
+new ResizeObserver(() => { const s = paper.offsetWidth + 'x' + paper.offsetHeight; if (s === size) return; size = s; trim(); clearTimeout(wait);
+  wait = setTimeout(() => { if (drawn !== paper.offsetHeight || view?.offsetWidth !== paper.offsetWidth + 2 * M) build(); }, 100); }).observe(paper);
+window.growPaper = () => { build(); return trim; }; // called by fold.js at a drop-down's full height
 })();
