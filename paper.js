@@ -51,7 +51,7 @@ function build(H = paper.offsetHeight) {
 function trim() { if (view) view.style.clipPath = drawn > paper.offsetHeight ? `inset(0 0 ${drawn - paper.offsetHeight}px 0)` : ''; }
 build();
 let size = paper.offsetWidth + 'x' + paper.offsetHeight, wait;
-new ResizeObserver(() => { const s = paper.offsetWidth + 'x' + paper.offsetHeight; if (s === size) return; size = s; trim(); clearTimeout(wait);
+new ResizeObserver(() => { if (!paper.isConnected) return; const s = paper.offsetWidth + 'x' + paper.offsetHeight; if (s === size) return; size = s; trim(); clearTimeout(wait);
   wait = setTimeout(() => { if (drawn !== paper.offsetHeight || view?.offsetWidth !== paper.offsetWidth + 2 * M) build(); }, 100); }).observe(paper);
 window.growPaper = () => { build(); return trim; }; // called by fold.js at a drop-down's full height
 })();

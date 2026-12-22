@@ -4,8 +4,8 @@
 // index.html decides when to show the opening, by adding the class "folded" to <html>. Without WebGL2 everything simply appears, and links work as normal.
 (() => {
 const HOLD = .75, OPEN = 2.6;       // opening: seconds as a ball, then seconds to open out
-// Leaving, in seconds from the click: lightning, the page starts to crumple, it is a ball, the hole starts to grow, it fills the screen, the projects open.
-const BOLT = .07, CREASE = .42, BALL = 1.5, GROW = 2.65, FULL = 3.8, GO = 4.1;
+// Leaving, in seconds from the click: the word charges up until the lightning hits it, the page starts to crumple, it is a ball, the hole starts to grow, it fills the screen, the projects open.
+const BOLT = .56, CREASE = .95, BALL = 2.03, GROW = 3.18, FULL = 4.33, GO = 4.63;
 const root = document.documentElement, paper = document.querySelector('.paper');
 const show = () => root.classList.remove('folded');
 const ease = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -32,7 +32,7 @@ function ball(focus) { // focus: crumple around this link instead of the middle 
       draw = painter(gl, made.nx, made.ny, printed(sheet, sheet.getBoundingClientRect()), w, h); now = new Float32Array(made.flat.length);
       stage.setAttribute('aria-hidden', 'true');
       stage.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none';
-      if (focus) this.pose(1, { hole: fate(2.2, [0, 0]) });
+      if (focus) this.pose(1, { hole: fate(BALL + .7, [0, 0]) });
     },
     start() { this.warm(); document.body.append(stage); },
     // p: 0 is a ball, 1 is flat. hole: what the black hole is doing, see fate().
@@ -45,15 +45,17 @@ function ball(focus) { // focus: crumple around this link instead of the middle 
         x: at.left + (innerWidth / 2 + hub[0] - at.left - middle[0]) * centre, y: at.top + (innerHeight / 2 + hub[1] - at.top - middle[1]) * centre,
         turn: (1 - ease(-.1, .62, p)) * (2.75 - .35 * slow), crumpled: 1 - ease(.25, 1, p) });
     },
+    jolt(x, y) { stage.style.transform = x || y ? `translate(${x}px,${y}px)` : ''; },
     end() { stage?.remove(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); },
   };
 }
 
-// The sound of leaving: a crack of lightning, paper scrunching, then risers that climb as the hole pulls harder, cut off with a low thud as it fills the screen.
+// The sound of leaving: a crack of lightning, paper scrunching, then risers that climb as the hole pulls harder.
+// As it fills the screen, a soft thud lands and the rushing air turns into the rain of the forest on the Projects page (forest.js).
 // Everything is made here from noise and simple tones, so there is no sound file to load. Phones on silent stay silent.
-const VOLUME = .5; // 0 is silent, 1 is full volume
+const VOLUME = .025; // 0 is silent, 1 is full volume
 function sound(ctx) {
-  const t0 = ctx.currentTime + .02, open = t0 + 1.2, shut = t0 + FULL - .12, end = t0 + GO + .2;
+  const t0 = ctx.currentTime + .02, open = t0 + CREASE + .78, shut = t0 + FULL - .12, end = shut + 5;
   const out = ctx.createGain(), limit = ctx.createDynamicsCompressor(); out.gain.value = VOLUME;
   limit.threshold.value = -14; limit.ratio.value = 8; limit.attack.value = .003; limit.release.value = .12;
   const soft = ctx.createWaveShaper(); soft.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 1.6) * .95); // rounds off the loudest peaks, so the crack never distorts
@@ -62,14 +64,17 @@ function sound(ctx) {
   const chain = (...nodes) => { nodes.reduce((a, b) => (a.connect(b), b)); return nodes; };
   const filter = (type, f, Q = 1) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = Q; return n; };
   const noise = (from, to) => { const n = ctx.createBufferSource(); n.buffer = hiss; n.loop = true; n.start(from, Math.random()); n.stop(to); return n; };
-  const swell = (from, peak, top, power = 2) => { // loudness that climbs to its peak, then stops dead
+  const swell = (from, peak, top, power, away) => { // loudness that climbs to its peak, then melts away
     const g = ctx.createGain(), curve = Float32Array.from({ length: 64 }, (_, i) => top * (i / 63) ** power + .0001);
-    g.gain.setValueAtTime(0, 0); g.gain.setValueCurveAtTime(curve, from, peak - from); g.gain.setTargetAtTime(0, peak, .012); return g; };
+    g.gain.setValueAtTime(0, 0); g.gain.setValueCurveAtTime(curve, from, peak - from); g.gain.setTargetAtTime(0, peak, away); return g; };
 
-  // 0. The crack: a hard snap, a few splinters straight after, the air tearing, then thunder rolling away
+  // 0. The word charging up, then the crack: a hard snap, a few splinters straight after, the air tearing, then thunder rolling away
   const snap = (at, loud, f, fade, type = 'highpass') => { const g = ctx.createGain(); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(loud, at + .0015); g.gain.setTargetAtTime(0, at + .002, fade);
     const s = filter(type, f, .8); chain(noise(at, at + fade * 8), s, g, limit); return s; };
-  const hit0 = t0 + BOLT; snap(hit0, 3.2, 900, .022); snap(hit0, 2.4, 2600, .012);
+  const hit0 = t0 + BOLT;
+  chain(noise(t0, hit0 + .1), filter('bandpass', 5200, 2.5), swell(t0, hit0, .13, 2.6, .01), limit); // the air charging, with crackles that come faster and faster
+  for (let i = 0; i < 16; i++) { const x = (i / 16) ** .55; snap(t0 + x * BOLT, .03 + .1 * x, 3000 + 2500 * Math.random(), .006); }
+  snap(hit0, 3.2, 900, .022); snap(hit0, 2.4, 2600, .012);
   for (const [d, l] of [[.028, 1.5], [.047, .9], [.081, 1.7], [.115, .8], [.17, 1.1], [.21, .5]]) snap(hit0 + d, l, 700 + 2600 * Math.random(), .011);
   const tear = snap(hit0 + .004, 1.6, 3200, .13, 'bandpass'); tear.frequency.setValueAtTime(3200, hit0); tear.frequency.exponentialRampToValueAtTime(260, hit0 + .5);
   snap(hit0 + .01, 3.4, 150, .34, 'lowpass');
@@ -80,21 +85,18 @@ function sound(ctx) {
     chain(noise(at, at + len + .01), filter('bandpass', 1400 + Math.random() * 5200, 1.1), g, limit);
   }
   // 2. Riser: rushing air, sweeping upwards
-  const air = filter('bandpass', 180, 1.4); air.frequency.setValueAtTime(180, open); air.frequency.exponentialRampToValueAtTime(6800, shut);
-  chain(noise(open, end), air, swell(open, shut, .75, 2.2), limit);
-  // 3. Riser: a dark chord sliding up two octaves, opening out as it goes
-  const lid = filter('lowpass', 160, 3); lid.frequency.setValueAtTime(160, open); lid.frequency.exponentialRampToValueAtTime(4200, shut);
-  const tone = swell(open - .25, shut, .2, 1.7); chain(lid, tone, limit);
-  for (const f of [55, 55.6, 82.4, 110.9]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t0); o.frequency.setValueAtTime(f, open); o.frequency.exponentialRampToValueAtTime(f * 4, shut); o.connect(lid); o.start(open - .25); o.stop(end); }
-  // 4. Riser: a pulse that beats faster and faster
-  const beat = ctx.createOscillator(), depth = ctx.createGain(), pulse = ctx.createGain(), hum = ctx.createOscillator();
-  beat.frequency.setValueAtTime(3, open); beat.frequency.exponentialRampToValueAtTime(26, shut); depth.gain.value = .5; pulse.gain.value = .5; chain(beat, depth); depth.connect(pulse.gain);
-  hum.type = 'triangle'; hum.frequency.setValueAtTime(220, open); hum.frequency.exponentialRampToValueAtTime(1320, shut); chain(hum, pulse, swell(open, shut, .16, 2.6), limit);
-  // 5. The rumble underneath, and the thud as it shuts
-  chain(noise(open - .3, end), filter('lowpass', 95), swell(open - .3, shut, 1.1, 1.2), limit);
+  const air = filter('bandpass', 180, 1.4); air.frequency.setValueAtTime(180, open); air.frequency.exponentialRampToValueAtTime(6800, shut); air.frequency.exponentialRampToValueAtTime(2600, shut + 1.8);
+  chain(noise(open, end), air, swell(open, shut, .75, 2.2, .7), limit);
+  // 3. Riser: a dark chord sliding up two octaves, opening out as it goes.
+  const lid = filter('lowpass', 160, 3); lid.frequency.setValueAtTime(160, open); lid.frequency.exponentialRampToValueAtTime(4200, shut); lid.frequency.exponentialRampToValueAtTime(330, shut + 2.2);
+  const chord = swell(open - .25, shut, .2, 1.7, .4); chain(lid, chord, limit);
+  for (const [f, to] of [[55, 220], [55.6, 220], [82.4, 330], [110.9, 440]]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t0); o.frequency.setValueAtTime(f, open); o.frequency.exponentialRampToValueAtTime(to, shut); o.connect(lid); o.start(open - .25); o.stop(end); }
+  // 4. The rumble underneath, and the thud as it shuts
+  chain(noise(open - .3, end), filter('lowpass', 95), swell(open - .3, shut, 1.1, 1.2, .4), limit);
   const thud = ctx.createOscillator(), hit = ctx.createGain(); thud.frequency.setValueAtTime(120, shut); thud.frequency.exponentialRampToValueAtTime(32, shut + .22);
-  hit.gain.setValueAtTime(0, shut); hit.gain.linearRampToValueAtTime(1, shut + .008); hit.gain.setTargetAtTime(0, shut + .06, .075); chain(thud, hit, limit); thud.start(shut); thud.stop(end);
-  return () => out.gain.setTargetAtTime(0, ctx.currentTime, .06); // fades it out early
+  hit.gain.setValueAtTime(0, shut); hit.gain.linearRampToValueAtTime(.6, shut + .012); hit.gain.setTargetAtTime(0, shut + .06, .12); chain(thud, hit, limit); thud.start(shut); thud.stop(end);
+  forest.start({ at: shut - .6, rise: 3 });
+  return () => { out.gain.setTargetAtTime(0, ctx.currentTime, .1); forest.start({ rise: 1.5 }); }; // skipping ahead: straight to the forest
 }
 
 async function arrive() {
@@ -128,9 +130,11 @@ let spare, wait, leaving = false;
 function prepare() {
   clearTimeout(wait);
   wait = setTimeout(function slice() {
+    if (!door.isConnected) return; // the Projects are showing
     if (leaving || root.classList.contains('folded')) return void (wait = setTimeout(slice, 500));
     const at = door.getBoundingClientRect(); if (at.bottom < 0 || at.top > innerHeight) return;
     try {
+      if (!forest.off) forest.grow().catch(() => {});
       if (!spare?.fits()) { spare?.end(); spare = ball(door); }
       for (const t = performance.now(); performance.now() - t < 6;) if (spare.work()) return Promise.allSettled([document.fonts.ready, frame.decode(), ...pictures.map(i => i.decode())]).then(() => { if (!leaving) try { spare?.warm(); } catch { spare?.end(); spare = null; } });
     } catch { return; }
@@ -147,77 +151,136 @@ door.addEventListener('click', e => {
   try { b = spare?.fits() ? spare : ball(door); b.start(); b.pose(1); } catch (err) { console.warn(err); b?.end(); return; } // the link then simply works
   e.preventDefault(); leaving = true; spare = null;
   root.classList.add('folded');
-  let air, hush; try { air = new AudioContext(); air.resume(); hush = sound(air); } catch (err) { console.warn(err); } // no sound is no problem
+  let hush; try { if (!forest.off) { hush = sound(forest.context()); forest.keep(); } } catch (err) { console.warn(err); } // no sound is no problem
   const word = door.getBoundingClientRect(), struck = [word.left + word.width / 2 - innerWidth / 2, word.top + word.height / 2 - innerHeight / 2]; // from the middle of the screen
-  const bolt = lightning(struck);
-  const ahead = document.createElement('link'); ahead.rel = 'prefetch'; ahead.href = door.href; document.head.append(ahead);
+  const bolt = lightning(struck, door); struck[1] = bolt.heart - innerHeight / 2; // the hole opens in the heart of the word
+  const next = fetchPage(door.href);
   const footer = document.querySelector('footer'), box = footer.getBoundingClientRect(); // the footer is dragged in too
   footer.style.transformOrigin = `${innerWidth / 2 + struck[0] * .5 - box.left}px ${innerHeight / 2 + struck[1] * .5 - box.top}px`;
   const drag = footer.animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'scale(0) rotate(50deg)' }], { duration: 1000, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' });
   drag.pause(); // moved by hand below, in step with the paper
   const rush = () => { hurry = 4; hush?.(); }; // another tap or key press skips ahead
   setTimeout(() => { if (leaving) for (const n of ['pointerdown', 'keydown']) addEventListener(n, rush); }, 300);
-  const back = () => { air?.close().catch(() => {}); air = null; for (const n of ['pointerdown', 'keydown']) removeEventListener(n, rush); bolt.end(); b.end(); drag.cancel(); footer.style.transformOrigin = ''; ahead.remove(); show(); leaving = false; prepare(); };
-  addEventListener('pagehide', back, { once: true }); // so the Back button finds the page as it was
+  const back = () => { removeEventListener('pagehide', quit); for (const n of ['pointerdown', 'keydown']) removeEventListener(n, rush); bolt.end(); b.end(); drag.cancel(); footer.style.transformOrigin = ''; show(); leaving = false; prepare(); };
+  const quit = () => { back(); forest.stop(); };
+  addEventListener('pagehide', quit); // so the Back button finds the page as it was
   let clock = 0, last, hurry = 1;
   requestAnimationFrame(function tick(t) {
     if (!leaving) return;
     clock += Math.min(.05, (t - (last ?? t)) / 1000) * hurry; last = t; drag.currentTime = 1000 * Math.min(1, Math.max(0, (clock - CREASE) / (BALL - CREASE)));
     bolt.draw(clock);
+    const hit = clock - BOLT, kick = hit > 0 && hit < .3 ? 7 * Math.exp(-hit / .07) : 0; b.jolt(kick * .4 * Math.sin(hit * 95), kick * Math.cos(hit * 80)); // the page takes the blow
     b.pose(1 - Math.min(1, Math.max(0, (clock - CREASE) / (BALL - CREASE))), { hole: fate(clock, struck) });
     if (clock < GO) return requestAnimationFrame(tick);
-    location.href = door.href;
-    setTimeout(() => leaving && back(), 8000); // if the next page never comes
+    Promise.race([next, new Promise(r => setTimeout(r, 4000))]).then(page => {
+      if (!leaving) return;
+      if (page) { back(); return enter(page); }
+      location.href = door.href; // could not fetch it: open it the normal way
+      setTimeout(() => leaving && quit(), 8000); // if it never comes
+    });
   });
 });
+
+// Opening a normal link cuts all sound, and phones will not let the next page start any by itself. So the Projects page is fetched during the
+// animation and put in place of this one. The address, title and Back button behave as if the link had been followed.
+async function fetchPage(url) {
+  try {
+    const answer = await fetch(url); if (!answer.ok) return;
+    const doc = new DOMParser().parseFromString(await answer.text(), 'text/html'), body = doc.body, scripts = [...doc.scripts];
+    const missing = [...doc.querySelectorAll('link[rel=stylesheet]')].filter(l => ![...document.querySelectorAll('link[rel=stylesheet]')].some(m => m.href === l.href));
+    await Promise.race([Promise.all(missing.map(l => new Promise(done => { const n = l.cloneNode(); n.onload = n.onerror = done; document.head.append(n); }))), new Promise(r => setTimeout(r, 2500))]);
+    document.adoptNode(body); // its pictures start loading
+    return { url, body, scripts, title: doc.title, colour: doc.querySelector('meta[name=theme-color]').content };
+  } catch (e) { console.warn(e); }
+}
+function enter(page) {
+  const home = document.body, y = scrollY, title = document.title, bar = document.querySelector('meta[name=theme-color]'), colour = bar.content;
+  const swap = (body, name, tint, top) => { root.replaceChild(body, document.body); document.title = name; bar.content = tint; scrollTo(0, top); forest.here = location.pathname; };
+  history.pushState(null, '', page.url); window.began = performance.now();
+  swap(page.body, page.title, page.colour, 0);
+  for (const old of page.scripts) { // scripts in a fetched page do not run until they are made again
+    if (old.src && old.src.includes('/forest.js')) continue; // already here
+    const s = document.createElement('script'); if (old.src) s.src = old.src; else s.textContent = old.textContent; document.body.append(s);
+  }
+  forest.paint();
+  forest.restore = () => { forest.restore = null; forest.stop(); swap(home, title, colour, y); requestAnimationFrame(() => scrollTo(0, y)); prepare(); };
+}
 
 // Everything about the black hole at a given moment. Sizes in pixels; hub is where it is, from the middle of the screen.
 const LEAN = .2; // how far the disc tips, in radians
 function fate(t, struck) {
   const vw = innerWidth, vh = innerHeight, size = Math.min(vw * .13, vh * .135), whole = Math.hypot(vw, vh) * 1.25;
   const grow = Math.min(1, Math.max(0, (t - GROW) / (FULL - GROW))), dive = grow ** 1.7;
-  const early = size * (.1 * ease(BOLT + .12, CREASE + .1, t) + .22 * ease(CREASE, BALL, t) + .68 * ease(BALL - .15, 2.15, t));
+  const early = size * (.1 * ease(BOLT + .12, CREASE + .1, t) + .22 * ease(CREASE, BALL, t) + .68 * ease(BALL - .15, BALL + .65, t));
   const radius = early * (whole / size) ** dive;
   // It drifts from the struck word to the middle. Then, as it grows, the view dives through the dark gap above the disc, so the end is pure black.
-  const drift = 1 - ease(CREASE, BALL + .35, t), gap = 1.3 * radius / 2.6 * ease(0, .55, grow);
+  const drift = 1 - ease(CREASE + .5, BALL + .45, t), gap = 1.3 * radius / 2.6 * ease(0, .55, grow);
   return { t, radius, full: size, hub: [struck[0] * drift + Math.sin(LEAN) * gap, struck[1] * drift + Math.cos(LEAN) * gap],
-    spread: .12 * ease(CREASE, BALL, t) + .88 * ease(BALL - .1, 2.2, t), fall: Math.min(1, Math.max(0, (t - BALL + .1) / .8)),
-    gone: Math.min(1, Math.max(0, (t - BALL + .25) / 1.15)), night: ease(BALL, 2.2, t), dawn: ease(FULL - .02, GO, t) };
+    spread: .12 * ease(CREASE, BALL, t) + .88 * ease(BALL - .1, BALL + .7, t), fall: Math.min(1, Math.max(0, (t - BALL + .1) / .8)),
+    gone: Math.min(1, Math.max(0, (t - BALL + .25) / 1.15)), night: ease(BALL, BALL + .7, t), dawn: ease(FULL - .02, GO, t) };
 }
 
-// The lightning: a jagged line from above the screen to the word, with branches, a glow and sparks. One flash only, to be safe for people sensitive to flicker.
-function lightning([sx, sy]) {
+// The lightning, aimed at the word. The page goes dark and the word starts to glow, drawing in light. A faint leader steps down from above, searching,
+// while a small streamer reaches up from the word. They meet, and the bolt runs down exactly that path: the word turns white hot and cools like metal.
+// One flash only, to be safe for people sensitive to flicker.
+function lightning([sx, sy], link) {
   const cv = document.createElement('canvas'), k = Math.min(2, devicePixelRatio || 1), vw = innerWidth, vh = innerHeight, c = cv.getContext('2d');
   cv.width = vw * k; cv.height = vh * k; cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none';
   document.body.append(cv);
-  const x1 = vw / 2 + sx, y1 = vh / 2 + sy, any = () => Math.random() * 2 - 1;
+  // The word, exactly where it sits on the page
+  const look = getComputedStyle(link), range = document.createRange(); range.selectNodeContents(link);
+  const box = range.getBoundingClientRect(), wide = box.width, x1 = vw / 2 + sx, any = () => Math.random() * 2 - 1;
+  const font = `${look.fontWeight} ${look.fontSize} ${look.fontFamily}`; c.font = font;
+  const m = c.measureText(link.textContent), up = m.fontBoundingBoxAscent, base = box.top + (box.height - up - m.fontBoundingBoxDescent) / 2 + up;
+  const top = base - m.actualBoundingBoxAscent * .75, y1 = base - m.actualBoundingBoxAscent * .4; // where the bolt lands, and the heart of the word
   const jag = (a, b, rough) => { let line = [a, b]; // keep halving every stretch and knocking the middle sideways
     for (let n = Math.hypot(b[0] - a[0], b[1] - a[1]); n > 7; n /= 2) line = line.flatMap((p, i) => { if (!i) return [p]; const q = line[i - 1], dx = p[0] - q[0], dy = p[1] - q[1], m = any() * rough; return [[(p[0] + q[0]) / 2 - dy * m, (p[1] + q[1]) / 2 + dx * m], p]; });
     return line; };
-  const strike = () => { const main = jag([x1 + any() * vw * .22, -30], [x1, y1], .2), all = [[main, 1]];
-    for (let i = 0; i < 9; i++) { const at = Math.floor(main.length * (.08 + .8 * Math.random())), p = main[at], q = main[Math.min(main.length - 1, at + 6)], turn = Math.atan2(q[1] - p[1], q[0] - p[0]) + (Math.random() < .5 ? -1 : 1) * (.35 + .6 * Math.random()), long = (1 - at / main.length) * vh * (.12 + .32 * Math.random());
-      const twig = jag(p, [p[0] + Math.cos(turn) * long, p[1] + Math.sin(turn) * long], .24); all.push([twig, .42]);
-      if (i % 2) { const s = twig[twig.length >> 1]; all.push([jag(s, [s[0] + any() * long * .4, s[1] + long * .35], .26), .22]); } }
-    return all; };
-  const first = strike(), second = strike(), sparks = Array.from({ length: 34 }, () => { const a = -Math.PI * Math.random(), v = 120 + 520 * Math.random() ** 2; return [Math.cos(a) * v, Math.sin(a) * v, .25 + .4 * Math.random()]; });
-  const trace = (all, bright, reach) => { // wide and faint first, then narrower and whiter
-    for (const [width, colour, alpha] of [[46, '#5a7dff', .09], [24, '#7f9dff', .17], [10, '#b9c9ff', .5], [4.2, '#fff', 1]]) for (const [line, weight] of all) {
+  const meet = [x1, top - Math.min(70, vh * .08)]; // leader and streamer join just above the word
+  const main = [...jag([x1 + (vw / 2 - x1) * .3 + any() * 30, -30], meet, .13), ...jag(meet, [x1, top], .16).slice(1)];
+  const join = main.findIndex(p => p[0] === meet[0] && p[1] === meet[1]);
+  const twigs = [.2, .36, .5, .64, .76].map((at, i) => { const n = Math.floor(join * at), p = main[n], way = i % 2 ? 1 : -1, long = vh * (.2 - .16 * at) * (1 + .25 * any()); // side branches: few, all leaning down, shorter near the word
+    return [jag(p, [p[0] + way * long * (.55 + .15 * any()), p[1] + long], .2), .3, n / main.length]; });
+  const motes = Array.from({ length: 30 }, () => { const a = Math.random() * Math.PI * 2; return [Math.cos(a) * (wide * .5 + 60 + 80 * Math.random()), Math.sin(a) * (50 + 70 * Math.random()), Math.random() * .6]; }); // light drawn into the word
+  const sparks = Array.from({ length: 46 }, () => { const a = -Math.PI * (.08 + .84 * Math.random()), v = 140 + 560 * Math.random() ** 2; return [Math.cos(a) * v, Math.sin(a) * v, .25 + .45 * Math.random(), any() * wide * .3]; });
+  const trace = (all, bright, reach = 1) => { // wide and faint first, then narrower and whiter
+    for (const [width, colour, alpha] of [[78, '#4a6dff', .022], [60, '#4a6dff', .03], [45, '#5a7dff', .04], [33, '#6a8aff', .055], [23, '#7f9dff', .08], [15, '#9db2ff', .14], [9, '#c4d1ff', .4], [4.6, '#fff', 1]]) for (const [line, weight, from = 0] of all) {
+      const n = Math.ceil(line.length * Math.min(1, reach - from)); if (n < 2 || (weight < .5 && width > 30)) continue; // thin branches need no wide glow
       c.globalAlpha = alpha * bright * Math.min(1, weight * 1.5); c.strokeStyle = colour; c.lineWidth = Math.max(.7, width * weight); c.beginPath();
-      const n = Math.ceil(line.length * reach); for (let i = 0; i < n; i++) c.lineTo(...line[i]); c.stroke(); } };
+      for (let i = 0; i < n; i++) c.lineTo(...line[i]); c.stroke(); } };
+  const word = (colour, halo, blur, alpha) => { if (alpha < .02) return; c.globalAlpha = Math.min(1, alpha); c.font = font; c.fillStyle = colour; c.shadowColor = halo; c.shadowBlur = blur * k;
+    c.fillText(link.textContent, box.left, base); c.fillRect(box.left, base + 4, wide, 2); c.shadowBlur = 0; };
+  const glow = (r, squash, alpha, stops) => { if (alpha < .01) return; c.save(); c.translate(x1, y1); c.scale(1, squash); const g = c.createRadialGradient(0, 0, 0, 0, 0, r); for (const [at, colour] of stops) g.addColorStop(at, colour); c.globalAlpha = alpha; c.fillStyle = g; c.fillRect(-r, -r, 2 * r, 2 * r); c.restore(); };
+  const BLUE = [[0, 'rgba(170,195,255,.75)'], [.35, 'rgba(100,140,255,.25)'], [1, 'rgba(80,120,255,0)']], HOT = [[0, 'rgba(255,250,240,1)'], [.14, 'rgba(255,205,130,.8)'], [.42, 'rgba(255,110,40,.22)'], [1, 'rgba(255,95,31,0)']];
+  let arcs = [], next = 0;
+  const crawl = (t, reach, count) => { if (t > next) { next = t + .035; arcs = Array.from({ length: count }, () => { const a = [x1 + any() * wide * .55, y1 + any() * 9]; return [jag(a, [a[0] + any() * reach, a[1] - reach * (.3 + .5 * Math.random())], .4), .24]; }); } }; // small static arcs on the letters
   return {
-    end: () => cv.remove(),
+    heart: y1, end: () => cv.remove(),
     draw(t) {
-      if (t > 1.3) return cv.remove();
+      const s = t - BOLT; if (s > 1.2) return cv.remove();
       c.setTransform(k, 0, 0, k, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, vw, vh); c.lineJoin = 'round'; c.lineCap = 'round';
-      c.fillStyle = `rgba(4,12,30,${.5 * ease(0, BOLT, t) * (1 - ease(.35, 1.2, t)) * (t > BOLT ? 1 - Math.exp(-(t - BOLT) / .09) : 1)})`; c.fillRect(0, 0, vw, vh); // the sky darkens
-      const s = t - BOLT; if (s < 0) return trace(first, .25, Math.max(0, t / BOLT)); // a faint leader feels its way down
+      const dark = s < 0 ? .74 * ease(0, .34, t) : .6 * (1 - Math.exp(-s / .1)) * (1 - ease(.3, 1.1, s));
+      c.fillStyle = `rgba(4,12,30,${dark})`; c.fillRect(0, 0, vw, vh); // everything but the word goes dark
       c.globalCompositeOperation = 'lighter';
-      const flash = .55 * Math.exp(-s / .06); if (flash > .01) { c.globalAlpha = flash; c.fillStyle = '#dfe7ff'; c.fillRect(0, 0, vw, vh); }
-      const fade = Math.exp(-Math.max(0, s - .07) / .09); if (fade > .02) trace(first, fade, 1);
-      if (s > .13) { const again = .9 * Math.exp(-(s - .13) / .1); if (again > .02) trace(second, again, 1); }
-      const burn = Math.exp(-s / .28), g = c.createRadialGradient(x1, y1, 0, x1, y1, 130); g.addColorStop(0, 'rgba(255,250,240,1)'); g.addColorStop(.12, 'rgba(255,205,130,.8)'); g.addColorStop(.4, 'rgba(255,110,40,.22)'); g.addColorStop(1, 'rgba(255,95,31,0)');
-      c.globalAlpha = burn; c.fillStyle = g; c.fillRect(x1 - 130, y1 - 130, 260, 260);
-      c.strokeStyle = '#ffc98a'; c.lineWidth = 1.6; for (const [vx, vy, life] of sparks) { if (s > life) continue; const a = 1 - s / life, X = u => x1 + vx * u, Y = u => y1 + vy * u + 900 * u * u; c.globalAlpha = a; c.beginPath(); c.moveTo(X(Math.max(0, s - .025)), Y(Math.max(0, s - .025))); c.lineTo(X(s), Y(s)); c.stroke(); }
+      if (s < 0) {
+        const p = t / BOLT, charge = ease(.05, 1, p);
+        glow(wide * .9 + 60, .55, charge * .8, BLUE); word('#dfe8ff', '#7f9dff', 6 + 16 * charge, ease(0, .4, p));
+        c.strokeStyle = '#c4d2ff'; c.lineWidth = 1.3; for (const [mx, my, wait] of motes) { const u = (p - wait) / .4; if (u <= 0 || u >= 1) continue; const a = 1 - u ** 2, b = 1 - Math.min(1, u + .12) ** 2; c.globalAlpha = .8 * u; c.beginPath(); c.moveTo(x1 + mx * a, y1 + my * a); c.lineTo(x1 + mx * b, y1 + my * b); c.stroke(); }
+        crawl(t, 16 + 20 * charge, 1 + Math.round(3 * charge)); trace(arcs, .5 + .4 * charge);
+        const steps = 7, down = Math.max(0, (p - .3) / .68) * steps, reach = (Math.floor(down) + ease(0, .45, down % 1)) / steps * join / main.length; // it comes down in steps
+        if (reach > 0) { trace([[main, .55], ...twigs], .34, reach); const tip = main[Math.min(join, Math.floor(reach * main.length))]; c.globalAlpha = .9; c.fillStyle = '#eef2ff'; c.shadowColor = '#7f9dff'; c.shadowBlur = 14 * k; c.beginPath(); c.arc(tip[0], tip[1], 2.2, 0, 7); c.fill(); c.shadowBlur = 0; }
+        const rise = ease(.72, 1, p); if (rise > 0) trace([[main.slice(join).reverse(), .5]], .6, rise); // the word reaches up
+        return;
+      }
+      const flash = .5 * Math.exp(-s / .06); if (flash > .01) { c.globalAlpha = flash; c.fillStyle = '#dfe7ff'; c.fillRect(0, 0, vw, vh); }
+      const stroke = Math.max(Math.exp(-Math.max(0, s - .08) / .06), s > .15 ? .85 * Math.exp(-(s - .15) / .1) : 0), all = [[main, 1.15], ...twigs]; // the bolt, then once more down the same path
+      if (stroke > .02) trace(all, stroke);
+      const trail = .3 * Math.exp(-s / .3); if (trail > .02) trace([[main, .4]], trail); // the air it passed through keeps glowing
+      glow(260, .42, .7 * Math.exp(-s / .16), HOT); // light thrown across the paper
+      glow(150, 1, Math.exp(-s / .26), HOT);
+      const heat = Math.exp(-s / .13), left = 1 - ease(CREASE - BOLT - .08, CREASE - BOLT + .2, s); word(`rgb(255,${Math.round(110 + 140 * heat)},${Math.round(35 + 205 * heat)})`, '#ff6a1f', 10 + 20 * heat, left);
+      if (s < .34) { crawl(t, 46, 5); trace(arcs, .8 * (1 - s / .34)); }
+      c.strokeStyle = '#ffc98a'; c.lineWidth = 1.6; for (const [vx, vy, life, off] of sparks) { if (s > life) continue; const a = 1 - s / life, X = u => x1 + off + vx * u, Y = u => y1 + vy * u + 900 * u * u; c.globalAlpha = a; c.beginPath(); c.moveTo(X(Math.max(0, s - .025)), Y(Math.max(0, s - .025))); c.lineTo(X(s), Y(s)); c.stroke(); }
     },
   };
 }

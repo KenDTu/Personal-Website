@@ -6,7 +6,8 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches; // visitor
 // A picture marked data-clip="file" plays that video in its place while the mouse is over it.
 // Inside something marked data-sound, the video has its sound on and plays when the mouse is anywhere over that whole item.
 // Phones have no hover, so they never download these.
-if (matchMedia('(hover: hover)').matches) addEventListener('load', () => {
+const ready = go => document.readyState === 'complete' ? go() : addEventListener('load', go);
+if (matchMedia('(hover: hover)').matches) ready(() => {
   for (const box of document.querySelectorAll('[data-clip]')) {
     const loud = box.closest('[data-sound]'), area = loud || box;
     if (still && !loud) continue;
@@ -25,7 +26,7 @@ if (matchMedia('(hover: hover)').matches) addEventListener('load', () => {
       clearInterval(fade);
       clip.currentTime = 0;
       clip.volume = VOLUME;
-      clip.muted = !loud;
+      clip.muted = !loud || window.forest?.off; // the Sound button silences this too
       try {
         await clip.play().catch(e => {
           if (e.name !== 'NotAllowedError' || !over) throw e;

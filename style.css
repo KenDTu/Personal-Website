@@ -80,6 +80,17 @@ body{min-height:100vh}
 .bench .ways{font-size:16px;margin-bottom:64px}
 .bench .ways a[aria-current]{color:var(--mute)}
 .bench a:focus-visible{outline-color:var(--orange)}
+/* the round Sound button, see forest.js: a flat line when off, a wave when on */
+.bench .ways{align-items:center}
+.sound{margin-left:auto;display:flex;align-items:center;gap:10px;height:40px;padding:0 17px 0 14px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink);font:500 14px/1 var(--sans);cursor:pointer;transition:border-color .2s}
+.sound[hidden]{display:none}
+.sound:hover{border-color:#5d87a6}
+.sound:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.sound span{min-width:4.6em;text-align:left}
+.sound svg{width:28px;height:12px;overflow:visible;fill:none;stroke:var(--mute);stroke-width:1.75;stroke-linecap:round}
+.sound path{transform:scaleY(.01);transform-origin:50% 50%;transition:transform .5s cubic-bezier(.3,.8,.3,1);vector-effect:non-scaling-stroke}
+.sound[aria-checked=true] svg{stroke:var(--orange)}
+.sound[aria-checked=true] path{transform:none}
 .me{display:grid;grid-template-columns:220px minmax(0,60ch);gap:44px;align-items:center}
 .me img{width:100%;height:auto;border-radius:8px}
 .bench h1{font-weight:600;font-size:clamp(44px,6.4vw,72px);letter-spacing:-.04em;margin-bottom:20px}
@@ -119,10 +130,12 @@ h3{font-weight:500;font-size:22px;line-height:1.25;margin:0 0 6px}
 .nets{list-style:none;margin:auto 0 0;padding:6px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 .nets li{padding:3px 11px 3px 18px;font:400 13px/1.6 var(--mono);color:#d5e2ec;background:#1d4562;clip-path:polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%)}
 @media(max-width:900px){.projects{grid-template-columns:1fr 1fr}.projects>li,.projects>li:nth-child(2){grid-column:auto}.projects>li:first-child{grid-column:1/-1}.projects>li:nth-child(2) h3{font-size:20px}}
-@media(max-width:640px){.bench main,.bench footer{width:calc(100% - 36px)}.bench main{padding-top:24px}.bench .ways{margin-bottom:32px}
+@media(max-width:640px){.bench main,.bench footer{width:calc(100% - 36px)}.bench main{padding-top:24px}.bench .ways{margin-bottom:32px;column-gap:18px}.sound{padding:0 13px 0 12px;gap:8px}.sound svg{width:22px}
   .me{grid-template-columns:112px 1fr;gap:0 20px}.me>div{display:contents}.me p{grid-column:1/-1}.me img{margin-bottom:22px}.bench .me h1{margin:0 0 22px}
   .trace{padding:20px 12px 12px}.byte svg{height:38px;margin-bottom:12px;stroke-width:1.5}.byte{font-size:12px}.byte span{margin:0 2px;padding:3px 0}.byte b{display:block;margin:0}
   .uart{margin:36px 0 48px}.projects{grid-template-columns:1fr}.about{padding:18px 18px 20px}}
+@media(max-width:380px){.bench .ways{column-gap:12px}}
+@media(max-width:345px){.sound{padding:0 11px;font-size:13px}.sound svg{display:none}}
 /* Waterfall: photo, name, bio, trace, then the projects drop in one after another.
    --step is the place in line; raise .17s to slow the whole thing down. Skipped for visitors who ask for less motion. */
 @media screen and (prefers-reduced-motion:no-preference){
