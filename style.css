@@ -68,6 +68,10 @@ footer svg{width:180px;height:16px;margin-left:auto;fill:none;stroke:var(--orang
   footer{width:calc(100% - 64px);column-gap:18px}footer svg{flex:1 1 40px;max-width:90px}}
 body{min-height:100vh}
 
+/* Home page while the paper is a ball, see crumple.js */
+.page,.page+footer{transition:opacity .3s}
+.folded .page,.folded footer{opacity:0;pointer-events:none;transition:none}
+
 /* Projects page: the workbench. Dark, technical, cards with the picture on top */
 .bench{--background:#0b2236;--panel:#113049;--ink:#eaf1f6;--mute:#a8bccb;--line:#274b67;--link:#eaf1f6;--mono:"Geist Mono",ui-monospace,Menlo,monospace;
   font:400 17px/1.6 var(--sans)}
@@ -119,6 +123,18 @@ h3{font-weight:500;font-size:22px;line-height:1.25;margin:0 0 6px}
   .me{grid-template-columns:112px 1fr;gap:0 20px}.me>div{display:contents}.me p{grid-column:1/-1}.me img{margin-bottom:22px}.bench .me h1{margin:0 0 22px}
   .trace{padding:20px 12px 12px}.byte svg{height:38px;margin-bottom:12px;stroke-width:1.5}.byte{font-size:12px}.byte span{margin:0 2px;padding:3px 0}.byte b{display:block;margin:0}
   .uart{margin:36px 0 48px}.projects{grid-template-columns:1fr}.about{padding:18px 18px 20px}}
+/* Waterfall: photo, name, bio, trace, then the projects drop in one after another.
+   --step is the place in line; raise .17s to slow the whole thing down. Skipped for visitors who ask for less motion. */
+@media screen and (prefers-reduced-motion:no-preference){
+  .pour,.projects>li.in{animation:pour .75s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--step,0)*.17s)}
+  .byte{--at:calc(.95s + var(--n)*.15s)}
+  .byte svg{animation:draw .15s linear var(--at) backwards} /* the signal is sent letter by letter */
+  .byte span{animation:pour .4s ease-out var(--at) backwards}
+  .byte:nth-child(1){--n:0}.byte:nth-child(2){--n:1}.byte:nth-child(3){--n:2}.byte:nth-child(4){--n:3}.byte:nth-child(5){--n:4}.byte:nth-child(6){--n:5}
+  .js .projects>li:not(.in){opacity:0} /* each project waits until it is on screen, see the end of projects/index.html */
+}
+@keyframes pour{from{opacity:0;transform:translateY(-22px)}}
+@keyframes draw{from{clip-path:inset(-4px calc(100% + 4px) -4px -2px)}to{clip-path:inset(-4px -2px)}}
 /* Project write-ups */
 .writeup h1{font-size:clamp(34px,5.4vw,48px);line-height:1.1}
 .writeup h2{border-top:1px solid var(--line);padding-top:28px;margin:38px 0 14px}

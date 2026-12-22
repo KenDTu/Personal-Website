@@ -10,22 +10,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=2">
+<link rel="stylesheet" href="/style.css?v=3">
 <script src="/media.js?v=2" defer></script>
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="bench">
 <main>
 <nav class="ways" aria-label="Site"><a href="/">Home</a> <a href="/projects/" aria-current="page">Projects</a> <a href="/contact/">Contact</a></nav>
 <section class="me">
-    <img src="/images/ken.jpg" width="800" height="1000" alt="Ken Tu in front of a campus building and trees.">
+    <img class="pour" src="/images/ken.jpg" fetchpriority="high" width="800" height="1000" alt="Ken Tu in front of a campus building and trees.">
     <div>
-      <h1>Ken Tu</h1>
-      <p>I study engineering at Harvey Mudd College, class of 2027, and I specialize in digital hardware and embedded systems.</p>
-      <p>I design hardware in SystemVerilog on FPGAs and write C for STM32 microcontrollers. I like owning a project from the first sketch to the working build.</p>
-      <p>I’m open to full-time roles from 2027. <a class="whole" href="/contact/">Get in touch</a></p>
+      <h1 class="pour" style="--step:1">Ken Tu</h1>
+      <p class="pour" style="--step:2">I major in engineering at <a href="https://www.hmc.edu/">Harvey Mudd College</a> with a specialization in electrical engineering and computer science. I’m interested in digital hardware, specifically embedded systems and robotics. I was previously chosen as Team Lead for our Clinic team working with Lifemotion SRL, a biomedical engineering device company. I like to own projects from start to finish with clear communications on deadlines, setbacks, and subproblems so I can be a useful team member.</p>
+      <p class="pour" style="--step:3">I will graduate May 2027 and I’m open to full-time roles thereafter. <a class="whole" href="/contact/">Get in touch</a>.</p>
     </div>
 </section>
-  <figure class="uart">
+  <figure class="uart pour" style="--step:4">
     <div class="trace" role="img" aria-label="A logic trace of the letters Ken Tu being sent over UART.">
       <span class="byte"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 4V36H10V4H20H30V36H40V4H50V36H60H70V4H80V36H90V4H100"/></svg><span><b>K</b><i>0x4B</i></span></span>
       <span class="byte"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 4V36H10V4H20V36H30V4H40V36H50H60V4H70H80V36H90V4H100"/></svg><span><b>e</b><i>0x65</i></span></span>
@@ -36,7 +36,7 @@
     </div>
     <figcaption>My name over UART, 8N1, least significant bit first.</figcaption>
   </figure>
-  <h2 class="part">Projects</h2>
+  <h2 class="part pour" style="--step:9">Projects</h2>
   <ul class="projects">
   <li><a class="thumb" href="https://kendtu.github.io/E155-Final-Project-/" data-clip="/projects/object-tracking-robot/preview.mp4" tabindex="-1" aria-hidden="true"><img src="/images/projects/robot.jpg" width="1200" height="900" alt=""></a>
     <div class="about" id="robot"><h3><a href="https://kendtu.github.io/E155-Final-Project-/">IoT Omnidirectional Rover</a></h3><p>A robot on mecanum wheels that you can drive from a web page with live video, or leave to follow an object by itself. I led the FPGA design: wheel drive, encoder decoding and wheel speed. Built with Ivan Jimenez Pineda.</p><p class="go"><a href="https://github.com/KenDTu/E155-Final-Project-">See the code</a></p>
@@ -61,5 +61,22 @@
   <a href="https://www.linkedin.com/in/kendtu/">LinkedIn</a>
   <svg viewBox="0 0 180 16" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path d="M0 14H15V2H30V14H45V2H60V14H75V2H90V14H105V2H120V14H135V2H150V14H165V2H180"/></svg>
 </footer>
+<script>
+// Projects join the waterfall in order, each once it is on screen.
+(() => {
+  const cards = [...document.querySelectorAll('.projects > li')];
+  if (!window.IntersectionObserver) return cards.forEach(c => c.classList.add('in'));
+  const watch = new IntersectionObserver(seen => {
+    // Straight after opening the page, wait for the pieces above to land first.
+    const first = scrollY < 10 ? Math.max(0, 10 - performance.now() / 170) : 0;
+    seen.filter(e => e.isIntersecting).forEach((e, i) => {
+      e.target.style.setProperty('--step', first + i);
+      e.target.classList.add('in');
+      watch.unobserve(e.target);
+    });
+  }, { rootMargin: '0px 0px -10% 0px' }); // a little way up the screen, so the drop is seen
+  cards.forEach(c => watch.observe(c));
+})();
+</script>
 </body>
 </html>
