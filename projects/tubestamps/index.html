@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tubestamps | Ken Tu</title>
+<meta name="description" content="A website that writes timestamps for YouTube videos, built with React, Python and Firebase.">
+<meta name="theme-color" content="#165d96">
+<link rel="icon" href="/images/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Spectral:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=5">
+<script src="/paper.js?v=3" defer></script>
+<script src="/fold.js?v=2" defer></script>
+</head>
+<body>
+<main class="page">
+<div class="paper">
+<nav class="ways" aria-label="Site"><a href="/">Home</a> <a href="/projects/">Projects</a> <a href="/contact/">Contact</a></nav>
+<article class="text writeup">
+<h1>Tubestamps</h1>
+<h2>Introduction</h2>
+<p>Tubestamps is a website that writes the timestamps for a YouTube video. You paste in a link, check the title and thumbnail to make sure it is the right video, and get back a list of chapters that you can copy in one click.</p>
+<p>It was my first full-stack application. I built it in January 2026 by following a <a href="https://www.youtube.com/watch?v=tvquJI-v8ys&amp;list=PLJrzt4ameiaMxmOwTlxOy3eW37oZgAMIw">tutorial by Corbin Brown</a>, to learn how a front end, a back end and outside services fit together.</p>
+<figure class="fig"><video src="demo.mp4" poster="demo.jpg" width="1280" height="742" controls playsinline preload="metadata" aria-label="Screen recording of Tubestamps making the timestamps for a video"></video>
+<figcaption>Video: Making the timestamps for a video, from the link to the finished list</figcaption></figure>
+<h2>How It Works</h2>
+<figure class="fig"><svg class="flow" viewBox="0 0 440 330" role="img" aria-label="The website asks YouTube for the video’s title and picture. It sends the link to a Python function, which asks Bumpups for the timestamps.">
+<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<rect x="120" y="2" width="200" height="62"/><text x="220.0" y="29"><tspan class="b">Website</tspan><tspan x="220.0" dy="20">React, in the browser</tspan></text><rect x="2" y="134" width="190" height="62"/><text x="97.0" y="161"><tspan class="b">YouTube Data API</tspan><tspan x="97.0" dy="20">title and thumbnail</tspan></text><rect x="248" y="134" width="190" height="62"/><text x="343.0" y="161"><tspan class="b">Cloud function</tspan><tspan x="343.0" dy="20">Python on Firebase</tspan></text><rect x="248" y="266" width="190" height="62"/><text x="343.0" y="293"><tspan class="b">Bumpups API</tspan><tspan x="343.0" dy="20">AI timestamps</tspan></text>
+<path class="wire" d="M170 66V99H97V131"/><path class="wire" d="M270 66V99H343V131"/><path class="wire" d="M343 199V263"/>
+</svg>
+<figcaption>Figure 1: Block diagram of Tubestamps</figcaption></figure>
+<p><b>Front end.</b> The website is written in React. It checks that the link is a real YouTube address, picks out the 11-character video ID, and asks the YouTube Data API for the title and thumbnail.</p>
+<p><b>Back end.</b> The link then goes to a Python function on Firebase, which passes it to the Bumpups API. Bumpups does the AI work: its <code>bump-1.0</code> model turns the video into a list of times and descriptions. Making this call from the server keeps the Bumpups key out of the visitor’s browser. The function also gives up after 60 seconds and sends back a clear error if something goes wrong.</p>
+<details><summary>Click to expand the call to Bumpups in main.py</summary>
+<pre tabindex="0"><code>def call_bumpups_api(youtube_url, api_key):
+    &quot;&quot;&quot;
+    Helper function to make a single call to Bumpups API.
+    Returns tuple: (success: bool, data: dict or None, error: str or None)
+    &quot;&quot;&quot;
+    payload = {
+        &quot;url&quot;: youtube_url,
+        &quot;model&quot;: &quot;bump-1.0&quot;,
+        &quot;language&quot;: &quot;en&quot;,
+        &quot;timestamps_style&quot;: &quot;long&quot;
+    }
+
+    headers = {
+        &quot;Content-Type&quot;: &quot;application/json&quot;,
+        &quot;X-Api-Key&quot;: api_key
+    }
+
+    try:
+        print(f&quot;[call_bumpups_api] Making request for URL: {youtube_url}&quot;)
+        response = requests.post(
+            BUMPUPS_API_URL,
+            json=payload,
+            headers=headers,
+            timeout=60
+        )
+
+        if response.status_code == 200:
+            return (True, response.json(), None)
+        else:
+            error_msg = f&quot;Bumpups API returned status {response.status_code}: {response.text[:200]}&quot;
+            return (False, None, error_msg)
+    except requests.exceptions.Timeout:
+        return (False, None, &quot;Request to Bumpups API timed out after 60 seconds&quot;)
+    except Exception as e:
+        return (False, None, f&quot;Error calling Bumpups API: {str(e)}&quot;)</code></pre></details>
+<p><b>History.</b> Every new set of timestamps costs credit, so finished results are saved in the browser. Before asking for new ones, the website looks there first. If you have already done that video, the answer appears at once and costs nothing.</p>
+<details><summary>Click to expand the history check in VideoList.js</summary>
+<pre tabindex="0"><code>// Check history before making API call
+const checkHistory = (videoUrl) =&gt; {
+  try {
+    const stored = localStorage.getItem(&quot;youtube_timestamps_history&quot;);
+    if (stored) {
+      const items = JSON.parse(stored);
+      const historyItem = items.find(item =&gt; item.url === videoUrl);
+      if (historyItem) {
+        return historyItem;
+      }
+    }
+  } catch (err) {
+    console.error(&quot;Error checking history:&quot;, err);
+  }
+  return null;
+};</code></pre></details>
+<h2>Results</h2>
+<p>In the video above, Tubestamps turns one YouTube link into eleven timestamps, from “0:00 - Experience working at Amazon” to “17:35 - Software engineering accelerator program”. The recording shows it running on my own computer.</p>
+<h2>What I Learned</h2>
+<p>I learned how to connect a React front end to a Python back end, how to use other companies’ APIs, and how to keep the project stable with GitHub. I learned why API keys need to be stored safely. I also became more confident at coding alongside an AI partner, and saw some of its limits. The business side of software as a service was incredibly interesting too.</p>
+<p>Next, I would add user accounts and ads, and learn to build my own tool for making the timestamps instead of relying on Bumpups.</p>
+<h2>Technical Documentation</h2>
+<p>The source code for the project can be found in the associated <a href="https://github.com/KenDTu/tubestampprod">Github repository</a>.</p>
+<p class="go"><a href="/projects/">All projects</a></p>
+</article>
+</div>
+</main>
+<footer>
+  <span>© 2026 Ken Tu</span>
+  <a href="https://github.com/KenDTu">GitHub</a>
+  <a href="https://www.linkedin.com/in/kendtu/">LinkedIn</a>
+  <svg viewBox="0 0 180 16" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path d="M0 14H15V2H30V14H45V2H60V14H75V2H90V14H105V2H120V14H135V2H150V14H165V2H180"/></svg>
+</footer>
+</body>
+</html>
