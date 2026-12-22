@@ -195,7 +195,7 @@ void EXTI9_5_IRQHandler(void) {
 </code></pre></details>
 <p>Below is a schematic diagram of my motor setup.</p>
 <figure class="fig"><a href="schematic.jpg"><img src="schematic.jpg" width="2000" height="1134" loading="lazy" alt="Hand-drawn schematic of the microcontroller, motor encoder and power supply."></a>
-<figcaption>Figure 3: Analog ENCODER_A signal frequency</figcaption></figure>
+<figcaption>Figure 3: Schematic diagram of my motor setup</figcaption></figure>
 <h2>Results</h2>
 <p>My results demonstrates that I was successfully able to read the velocity of the 25GA-370 DC Motor for clock-wise and counter clock-wise rotations. The code also correctly reads 0 rev/s when the motor is not spinning.</p>
 <p>Students were also tasked with comparing the results of the interrupt with their calculated motor velocity. To do this I connected an oscilloscope to one of the encoder pins and calculated the rev/s based on the frequency. I kept the voltage at 1.0V and current at 0.5A on the motor terminal. When analyzing the rev/s on the oscilloscope and comparing it with the value obtained on the debug terminal we can see the following.</p>
@@ -205,7 +205,7 @@ void EXTI9_5_IRQHandler(void) {
 <figcaption>Figure 5: Motor velocity</figcaption></figure>
 <p>Using the oscilloscope, I saw that the frequency of the encoder was 89.773Hz. The motor velocity according to this is</p>
 <p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">velocity (rev/s) = frequency / PPR</mtext><annotation encoding="application/x-tex">\text{velocity (rev/s) = frequency / PPR}</annotation></semantics></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>89.773</mn><mtext mathvariant="normal">Hz</mtext><mi>/</mi><mn>120</mn></mrow><annotation encoding="application/x-tex">= 89.773 \text{Hz} / 120</annotation></semantics></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>0.74810833</mn><mtext mathvariant="normal">rev/s</mtext></mrow><annotation encoding="application/x-tex">= 0.74810833 \text{rev/s}</annotation></semantics></math></p>
-<p>As my calculation approximately of the velocity give a magnitude 0.725 rev/s, this is incredibly close to the actual signal analog signal so I was fairly accurate.</p>
+<p>As my calculation approximately of the velocity give a magnitude 0.725 rev/s, this is incredibly close to the actual analog signal so I was fairly accurate.</p>
 <h2>Conclusion</h2>
 <p>I was able to successfully achieve the goals for this lab by creating a quadrature decoder for a motor and display the motor’s velocity in rev/s and accounting for its spinning direction.</p>
 <h2>AI Prototype Summary</h2>
