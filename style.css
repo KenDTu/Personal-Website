@@ -43,6 +43,7 @@ h2{font-weight:500;font-size:28px;line-height:1.2;letter-spacing:-.015em;margin:
 .text .ways{margin-top:28px}
 .text .row{flex-wrap:nowrap;justify-content:center;font-size:min(16px,4.15cqw);column-gap:min(28px,calc((100cqw - 21.5em)/5))} /* always one row: shrinks to fit narrow screens */
 .row a{padding:10px 0;text-decoration-thickness:1.5px}
+.row a:hover{text-decoration-thickness:3px}
 .work{border-top:1px solid var(--line);padding-top:32px;margin-top:40px}
 .work:first-of-type{border:0;padding:0;margin-top:28px}
 .shot{margin:0 0 24px}
