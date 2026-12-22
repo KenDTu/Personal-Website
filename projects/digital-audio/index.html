@@ -5,21 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Digital Audio | Ken Tu</title>
 <meta name="description" content="Playing Für Elise through a speaker using two hardware timers on an STM32 microcontroller.">
-<meta name="theme-color" content="#165d96">
+<meta name="theme-color" content="#0b2236">
 <link rel="icon" href="/images/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Spectral:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=5">
-<script src="/paper.js?v=3" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=6">
 <script src="/fold.js?v=2" defer></script>
 <script src="/media.js?v=3" defer></script>
 </head>
-<body>
-<main class="page">
-<div class="paper">
+<body class="bench">
+<main>
 <nav class="ways" aria-label="Site"><a href="/">Home</a> <a href="/projects/">Projects</a> <a href="/contact/">Contact</a></nav>
-<article class="text writeup">
+<article class="writeup">
 <h1>Digital Audio</h1>
 <h2>Introduction</h2>
 <p>In this lab, I used the MCU to play music by using two timers on the board namely the TIM6 and TIM16 to generate square waves. These square waves were toggles at specific frequency for defined durations. The music provided in this lab is given in the form of a list of tuples where the first element of the tuple is the frequency of the note and the second element is the duration in milliseconds. The provided sequence of tuples results in the tune Fur Elise by Beethoven.</p>
@@ -57,7 +55,6 @@
 <figcaption>Figure 5: Claude’s TIM2 setup to set the frequency</figcaption></figure>
 <p class="go"><a href="/projects/">All projects</a></p>
 </article>
-</div>
 </main>
 <footer>
   <span>© 2026 Ken Tu</span>

@@ -5,20 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FPGA MCU Setup and Testing | Ken Tu</title>
 <meta name="description" content="Setting up an FPGA and microcontroller board: LED logic, a clock divider, and a seven-segment display that shows a 4-bit switch input in hexadecimal.">
-<meta name="theme-color" content="#165d96">
+<meta name="theme-color" content="#0b2236">
 <link rel="icon" href="/images/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Spectral:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=5">
-<script src="/paper.js?v=3" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=6">
 <script src="/fold.js?v=2" defer></script>
 </head>
-<body>
-<main class="page">
-<div class="paper">
+<body class="bench">
+<main>
 <nav class="ways" aria-label="Site"><a href="/">Home</a> <a href="/projects/">Projects</a> <a href="/contact/">Contact</a></nav>
-<article class="text writeup">
+<article class="writeup">
 <h1>FPGA MCU Setup and Testing</h1>
 <h2>Introduction</h2>
 <p>In this lab, the E155 Microprocessor PCB was soldered with the UPduino v3.1 FPGA, an STM Nucleo-L432KC MCU board, and various switches, SMT resistors, LEDS, and other electronic components. A design was implemented on the FPGA to demonstrate the functionality of the on-board high-speed oscillator by blinking one of the on-board LEDs, a simple XOR and AND combinational logic to light up two other on-board LEDs, and logic control signal from a 4 bit representation DIP switch to toggle an off-board seven segment LED to represent a single hexadecimal digit. The high speed oscillator was configured at a frequency of 24 MHz and divided down using a counter to target a blinking frequency of ~2.4 Hz.</p>
@@ -66,7 +64,6 @@
 <p>With these results, I would not trust Claude LLM to generate me code but perhaps would use it to spot errors in my code or file hierachy.</p>
 <p class="go"><a href="/projects/">All projects</a></p>
 </article>
-</div>
 </main>
 <footer>
   <span>© 2026 Ken Tu</span>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CDC Health Survey Analysis | Ken Tu</title>
+<meta name="description" content="Testing in R whether people with lower incomes have more days of poor health, using the CDC’s 2022 BRFSS survey.">
+<meta name="theme-color" content="#0b2236">
+<link rel="icon" href="/images/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=6">
+<script src="/fold.js?v=2" defer></script>
+</head>
+<body class="bench">
+<main>
+<nav class="ways" aria-label="Site"><a href="/">Home</a> <a href="/projects/">Projects</a> <a href="/contact/">Contact</a></nav>
+<article class="writeup">
+<h1>CDC Health Survey Analysis</h1>
+<h2>Introduction</h2>
+<p>Do people with less money have worse health? For our final project in Math 62, a statistics course at Harvey Mudd, my team tested this in R with real survey data from more than 340,000 people. It comes from the Centers for Disease Control and Prevention’s 2022 Behavioral Risk Factor Surveillance System (BRFSS), a yearly telephone survey of U.S. residents.</p>
+<p>We measured health as the number of days in the past month that a person’s physical or mental health was not good. I worked with Kelly Ahn and Jasmine Liu. The team compared these days across employment, housing and income. This page covers my part: <b>the two income analyses and the conclusions</b>, on pages 6 to 8 of our report.</p>
+<p class="go"><a href="report.pdf">Read the full report</a> (PDF, 12 MB)</p>
+<h2>What I Found</h2>
+<p>People with higher incomes reported fewer days of poor health, both physical and mental. The lowest income group averaged 9.6 bad physical health days a month, and the highest averaged 2.1. For mental health, the average fell from 9.1 days to 2.6.</p>
+<figure class="fig"><svg class="dots" viewBox="-8 0 452 430" role="img" aria-label="Average bad health days in the past month for eleven income groups. Physical falls from 9.6 days in the lowest group to 2.1 in the highest. Mental falls from 9.1 to 2.6.">
+<g class="key"><circle class="a" cx="146" cy="14" r="5.5"/><text x="158" y="19">Physical health</text><circle class="b" cx="286" cy="14" r="5.5"/><text x="298" y="19">Mental health</text></g>
+<path class="grid" d="M140.0 38V382"/><text class="tick" x="140.0" y="400">0</text>
+<path class="grid" d="M195.2 38V382"/><text class="tick" x="195.2" y="400">2</text>
+<path class="grid" d="M250.5 38V382"/><text class="tick" x="250.5" y="400">4</text>
+<path class="grid" d="M305.7 38V382"/><text class="tick" x="305.7" y="400">6</text>
+<path class="grid" d="M361.0 38V382"/><text class="tick" x="361.0" y="400">8</text>
+<path class="grid" d="M416.2 38V382"/><text class="tick" x="416.2" y="400">10</text>
+<g class="row"><title>Under $10,000: 9.6 bad physical health days, 9.1 bad mental health days</title><rect x="0" y="36.5" width="444" height="31"/><text class="name" x="128" y="57">Under $10,000</text><path class="join" d="M404.5 52H390.8"/><circle class="b" cx="390.8" cy="52" r="5.5"/><circle class="a" cx="404.5" cy="52" r="5.5"/>
+<text class="val end" x="379.8" y="57">9.1</text><text class="val" x="415.5" y="57">9.6</text>
+</g>
+<g class="row"><title>$10,000–14,999: 10.1 bad physical health days, 7.9 bad mental health days</title><rect x="0" y="67.5" width="444" height="31"/><text class="name" x="128" y="88">$10,000–14,999</text><path class="join" d="M417.7 83H357.2"/><circle class="b" cx="357.2" cy="83" r="5.5"/><circle class="a" cx="417.7" cy="83" r="5.5"/>
+</g>
+<g class="row"><title>$15,000–19,999: 8.2 bad physical health days, 6.8 bad mental health days</title><rect x="0" y="98.5" width="444" height="31"/><text class="name" x="128" y="119">$15,000–19,999</text><path class="join" d="M366.4 114H327.2"/><circle class="b" cx="327.2" cy="114" r="5.5"/><circle class="a" cx="366.4" cy="114" r="5.5"/>
+</g>
+<g class="row"><title>$20,000–24,999: 7.1 bad physical health days, 6.1 bad mental health days</title><rect x="0" y="129.5" width="444" height="31"/><text class="name" x="128" y="150">$20,000–24,999</text><path class="join" d="M337.4 145H307.1"/><circle class="b" cx="307.1" cy="145" r="5.5"/><circle class="a" cx="337.4" cy="145" r="5.5"/>
+</g>
+<g class="row"><title>$25,000–34,999: 5.7 bad physical health days, 5.4 bad mental health days</title><rect x="0" y="160.5" width="444" height="31"/><text class="name" x="128" y="181">$25,000–34,999</text><path class="join" d="M297.0 176H288.8"/><circle class="b" cx="288.8" cy="176" r="5.5"/><circle class="a" cx="297.0" cy="176" r="5.5"/>
+</g>
+<g class="row"><title>$35,000–49,999: 4.6 bad physical health days, 4.5 bad mental health days</title><rect x="0" y="191.5" width="444" height="31"/><text class="name" x="128" y="212">$35,000–49,999</text><path class="join" d="M267.0 207H264.7"/><circle class="b" cx="264.7" cy="207" r="5.5"/><circle class="a" cx="267.0" cy="207" r="5.5"/>
+</g>
+<g class="row"><title>$50,000–74,999: 3.8 bad physical health days, 4.1 bad mental health days</title><rect x="0" y="222.5" width="444" height="31"/><text class="name" x="128" y="243">$50,000–74,999</text><path class="join" d="M245.6 238H252.7"/><circle class="b" cx="252.7" cy="238" r="5.5"/><circle class="a" cx="245.6" cy="238" r="5.5"/>
+</g>
+<g class="row"><title>$75,000–99,999: 3.1 bad physical health days, 3.5 bad mental health days</title><rect x="0" y="253.5" width="444" height="31"/><text class="name" x="128" y="274">$75,000–99,999</text><path class="join" d="M226.5 269H237.3"/><circle class="b" cx="237.3" cy="269" r="5.5"/><circle class="a" cx="226.5" cy="269" r="5.5"/>
+</g>
+<g class="row"><title>$100,000–149,999: 2.7 bad physical health days, 3.3 bad mental health days</title><rect x="0" y="284.5" width="444" height="31"/><text class="name" x="128" y="305">$100,000–149,999</text><path class="join" d="M213.9 300H231.1"/><circle class="b" cx="231.1" cy="300" r="5.5"/><circle class="a" cx="213.9" cy="300" r="5.5"/>
+</g>
+<g class="row"><title>$150,000–199,999: 2.3 bad physical health days, 3.0 bad mental health days</title><rect x="0" y="315.5" width="444" height="31"/><text class="name" x="128" y="336">$150,000–199,999</text><path class="join" d="M204.7 331H223.9"/><circle class="b" cx="223.9" cy="331" r="5.5"/><circle class="a" cx="204.7" cy="331" r="5.5"/>
+</g>
+<g class="row"><title>$200,000 or more: 2.1 bad physical health days, 2.6 bad mental health days</title><rect x="0" y="346.5" width="444" height="31"/><text class="name" x="128" y="367">$200,000 or more</text><path class="join" d="M198.0 362H212.9"/><circle class="b" cx="212.9" cy="362" r="5.5"/><circle class="a" cx="198.0" cy="362" r="5.5"/>
+<text class="val end" x="187.0" y="367">2.1</text><text class="val" x="223.9" y="367">2.6</text>
+</g>
+<text class="axis" x="285.0" y="423">Average bad health days in the past month</text></svg>
+<figcaption>Figure 1: Average bad health days by yearly income, from my two regression models</figcaption></figure>
+<details><summary>Click to expand the numbers</summary>
+<div class="numbers" tabindex="0"><table>
+<thead><tr><th rowspan="2" scope="col">Income</th><th rowspan="2" scope="col">People*</th><th colspan="3" scope="colgroup">Physical health</th><th colspan="3" scope="colgroup">Mental health</th></tr>
+<tr><th scope="col">Days</th><th scope="col">Difference</th><th scope="col">p-value</th><th scope="col">Days</th><th scope="col">Difference</th><th scope="col">p-value</th></tr></thead>
+<tbody>
+<tr><th scope="row">Under $10,000</th><td>7,930</td><td>9.58</td><td>–</td><td>–</td><td>9.08</td><td>–</td><td>–</td></tr>
+<tr><th scope="row">$10,000–14,999</th><td>8,793</td><td>10.05</td><td>+0.48</td><td>0.011</td><td>7.86</td><td>−1.22</td><td>&lt; 0.001</td></tr>
+<tr><th scope="row">$15,000–19,999</th><td>11,320</td><td>8.20</td><td>−1.38</td><td>&lt; 0.001</td><td>6.78</td><td>−2.30</td><td>&lt; 0.001</td></tr>
+<tr><th scope="row">$20,000–24,999</th><td>16,138</td><td>7.15</td><td>−2.43</td><td>&lt; 0.001</td><td>6.05</td><td>−3.03</td><td>&lt; 0.001</td></tr>
+<tr><th scope="row">$25,000–34,999</th><td>33,412</td><td>5.69</td><td>−3.89</td><td>&lt; 0.001</td><td>5.39</td><td>−3.69</td><td>&lt; 0.001</td></tr>
+<tr><th scope="row">$35,000–49,999</th><td>38,038</td><td>4.60</td><td>−4.98</td><td>&lt; 0.001</td><td>4.51</td><td>−4.57</td><td>&lt; 0.001</td></tr>
+<tr><th scope="row">$50,000–74,999</th><td>48,750</td><td>3.82</td><td>−5.75</td><td>&lt; 0.001</td><td>4.08</td><td>−5.00</td><td>&lt; 0.001</td></tr>
+<tr><th scope="row">$75,000–99,999</th><td>40,277</td><td>3.13</td><td>−6.45</td><td>&lt; 0.001</td><td>3.52</td><td>−5.56</td><td>&lt; 0.001</td></tr>
+<tr><th scope="row">$100,000–149,999</th><td>41,878</td><td>2.68</td><td>−6.90</td><td>&lt; 0.001</td><td>3.30</td><td>−5.78</td><td>&lt; 0.001</td></tr>
+<tr><th scope="row">$150,000–199,999</th><td>18,601</td><td>2.34</td><td>−7.23</td><td>&lt; 0.001</td><td>3.04</td><td>−6.04</td><td>&lt; 0.001</td></tr>
+<tr><th scope="row">$200,000 or more</th><td>19,264</td><td>2.10</td><td>−7.48</td><td>&lt; 0.001</td><td>2.64</td><td>−6.44</td><td>&lt; 0.001</td></tr>
+</tbody></table>
+<p>Each difference is compared with the under $10,000 group. *Counts are for the physical health model.</p></div></details>
+<h2>How I Tested It</h2>
+<p><b>The models.</b> I built two linear regressions, one for physical health days and one for mental health days. Income came in 11 groups, so I used the lowest group, under $10,000, as the starting point. Each slope then says how many more or fewer bad days another group has than that one.</p>
+<p><b>Avoiding false alarms.</b> Each model runs 10 tests, one for each remaining group, and the more tests you run, the more likely one looks significant by luck. I used the Bonferroni correction, which divides the usual 0.05 cutoff by the number of tests. A result had to come in under 0.005 to count.</p>
+<p><b>The results.</b> For mental health, all 10 groups were significantly different from the lowest one. For physical health, 9 of the 10 were. The exception was $10,000 to $14,999. That group averaged about half a day more, but its p-value of 0.011 would have passed the usual cutoff and did not pass the stricter one.</p>
+<h2>Checking the Assumptions</h2>
+<p>We assumed that one person’s answer does not affect another’s. Every income group had more than 7,900 people, so the group averages can be treated as normal. I also plotted the errors of each model. The mental health model showed no clear pattern. The physical health model showed a slight one, so the fit is not perfect, and we said so in the report.</p>
+<h2>Conclusions</h2>
+<p>The other two parts pointed the same way. Employment status was linked to both kinds of health, and renters reported more bad days than homeowners: 5.4 against 4.0 for physical health, and 6.7 against 3.4 for mental health. Across all three, people with less financial stability reported worse health.</p>
+<p>We recommended broader medical coverage in assistance programs, and making care easier to reach for people who are struggling financially.</p>
+<p>These results show a link, not a cause. Low income may harm health, and poor health may also make it harder to earn. Income is also only one piece of the picture: on its own, it explains about 6% of the variation in physical health days and 3% in mental health days.</p>
+<p class="go"><a href="/projects/">All projects</a></p>
+</article>
+</main>
+<footer>
+  <span>© 2026 Ken Tu</span>
+  <a href="https://github.com/KenDTu">GitHub</a>
+  <a href="https://www.linkedin.com/in/kendtu/">LinkedIn</a>
+  <svg viewBox="0 0 180 16" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path d="M0 14H15V2H30V14H45V2H60V14H75V2H90V14H105V2H120V14H135V2H150V14H165V2H180"/></svg>
+</footer>
+</body>
+</html>

@@ -5,20 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Multiplexed Seven Segment Display and Functioning Keypad Scanner | Ken Tu</title>
 <meta name="description" content="Driving two seven-segment displays from one set of FPGA pins, and scanning the rows of a keypad.">
-<meta name="theme-color" content="#165d96">
+<meta name="theme-color" content="#0b2236">
 <link rel="icon" href="/images/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Spectral:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=5">
-<script src="/paper.js?v=3" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=6">
 <script src="/fold.js?v=2" defer></script>
 </head>
-<body>
-<main class="page">
-<div class="paper">
+<body class="bench">
+<main>
 <nav class="ways" aria-label="Site"><a href="/">Home</a> <a href="/projects/">Projects</a> <a href="/contact/">Contact</a></nav>
-<article class="text writeup">
+<article class="writeup">
 <h1>Multiplexed Seven Segment Display and Functioning Keypad Scanner</h1>
 <h2>Introduction</h2>
 <p>In this lab, I implement a time-multiplexing scheme to drive two seven-segment displays with a single set of FPGA I/O pins and installed a keypad and verified that the correct logical signals pass through it. The time-multiplexing scheme drives two independent alphanumeric symbols onto the two seven-segment using one on-board DIP switch and one off-board DIP switch.</p>
@@ -230,7 +228,6 @@ endmodule</code></pre></details>
 <p>With these results, I would trust Claude to help tackles more trivial, simple and fatiguing tasks which are unique.</p>
 <p class="go"><a href="/projects/">All projects</a></p>
 </article>
-</div>
 </main>
 <footer>
   <span>© 2026 Ken Tu</span>

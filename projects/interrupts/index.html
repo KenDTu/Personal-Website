@@ -5,20 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Interrupts | Ken Tu</title>
 <meta name="description" content="Measuring the speed and direction of a DC motor by reading its quadrature encoder with interrupts.">
-<meta name="theme-color" content="#165d96">
+<meta name="theme-color" content="#0b2236">
 <link rel="icon" href="/images/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Spectral:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=5">
-<script src="/paper.js?v=3" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=6">
 <script src="/fold.js?v=2" defer></script>
 </head>
-<body>
-<main class="page">
-<div class="paper">
+<body class="bench">
+<main>
 <nav class="ways" aria-label="Site"><a href="/">Home</a> <a href="/projects/">Projects</a> <a href="/contact/">Contact</a></nav>
-<article class="text writeup">
+<article class="writeup">
 <h1>Interrupts</h1>
 <h2>Introduction</h2>
 <p>In this lab, I used my MCU to determine the velocity of a motor in (rev/s) by reading from a quadrature encoder using interrupts. An interrupts is a hardware or software signal that temporarily halts the processor’s current execution flow so it can immediately handle a high-priority event or requests. In our case, the MCU executes an interrupt service routine each time the either <code>ENCODER_A</code> or <code>ENCODER_B</code> has a rising or falling edge. All quadrature encoders contain two stationary digital sensors, and a disc that rotates with the motor. The encoders used in this lab use hall effect sensors and magnets to detect the motor rotation. I used the 25GA-370 DC Motor to spin a flag and observe the velocity in revolutions per second (rev/s)</p>
@@ -282,7 +280,6 @@ int32_t Encoder_GetCount(void)
 <p>The code won’t work because there is not pin <code>PA0</code> and <code>PA1</code> on my adapter, however, Claude did not know that but it does make strong use of the correct CMSIS files and sets IRQ servicing very clearly.</p>
 <p class="go"><a href="/projects/">All projects</a></p>
 </article>
-</div>
 </main>
 <footer>
   <span>© 2026 Ken Tu</span>

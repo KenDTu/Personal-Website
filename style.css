@@ -7,7 +7,6 @@
   --line:#d9c69c;
   --link:#165d96;
   --orange:#ff5f1f;
-  --dark:#13212e;
   --serif:Spectral,Georgia,serif;--sans:Geist,system-ui,"Segoe UI",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -111,8 +110,9 @@ body{min-height:100vh}
 .uart figcaption{margin-top:12px;font-size:14px;color:var(--mute)}
 
 .bench h2{font-weight:600;font-size:30px;letter-spacing:-.025em;margin-bottom:24px}
-.projects{list-style:none;margin:0 0 40px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.projects>li{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:border-color .2s}
+.projects{list-style:none;margin:0 0 40px;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:24px} /* two rows of two, then a row of three */
+.projects>li{grid-column:span 3;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:border-color .2s}
+.projects>li:nth-child(n+5){grid-column:span 2}
 .projects>li:hover{border-color:#5d87a6}
 .thumb{display:grid;background:#071827}
 .thumb img,.thumb video{grid-area:1/1;display:block;width:100%;height:100%;aspect-ratio:4/3;object-fit:cover}
@@ -129,11 +129,11 @@ h3{font-weight:500;font-size:22px;line-height:1.25;margin:0 0 6px}
 /* tags shaped like net labels on a schematic */
 .nets{list-style:none;margin:auto 0 0;padding:6px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 .nets li{padding:3px 11px 3px 18px;font:400 13px/1.6 var(--mono);color:#d5e2ec;background:#1d4562;clip-path:polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%)}
-@media(max-width:900px){.projects h3{font-size:20px}}
+@media(max-width:900px){.projects{grid-template-columns:1fr 1fr}.projects>li:nth-child(n){grid-column:auto}.projects>li:first-child{grid-column:1/-1}.projects h3{font-size:20px}}
 @media(max-width:640px){.bench main,.bench footer{width:calc(100% - 36px)}.bench main{padding-top:24px}.bench .ways{margin-bottom:32px;column-gap:18px}.sound{padding:0 13px 0 12px;gap:8px}.sound svg{width:22px}
   .me{grid-template-columns:112px 1fr;gap:0 20px}.me>div{display:contents}.me p{grid-column:1/-1}.me img{margin-bottom:22px}.bench .me h1{margin:0 0 22px}
   .trace{padding:20px 12px 12px}.byte svg{height:38px;margin-bottom:12px;stroke-width:1.5}.byte{font-size:12px}.byte span{margin:0 2px;padding:3px 0}.byte b{display:block;margin:0}
-  .uart{margin:36px 0 48px}.projects{grid-template-columns:1fr}.about{padding:18px 18px 20px}}
+  .uart{margin:36px 0 48px}.projects{grid-template-columns:1fr}.projects>li:first-child{grid-column:auto}.about{padding:18px 18px 20px}}
 @media(max-width:380px){.bench .ways{column-gap:12px}}
 @media(max-width:345px){.sound{padding:0 11px;font-size:13px}.sound svg{display:none}}
 /* Waterfall: photo, name, bio, trace, then the projects drop in one after another.
@@ -148,31 +148,60 @@ h3{font-weight:500;font-size:22px;line-height:1.25;margin:0 0 6px}
 }
 @keyframes pour{from{opacity:0;transform:translateY(-22px)}}
 @keyframes draw{from{clip-path:inset(-4px calc(100% + 4px) -4px -2px)}to{clip-path:inset(-4px -2px)}}
-/* Project write-ups */
-.writeup h1{font-size:clamp(34px,5.4vw,48px);line-height:1.1}
-.writeup h2{border-top:1px solid var(--line);padding-top:28px;margin:38px 0 14px}
-.writeup h3{margin-top:30px}
-.fig{margin:26px 0 30px}
-.fig img{width:auto;height:auto;margin:0 auto;max-height:86vh}
-.fig a{display:block}
-.fig video{display:block;width:100%;height:auto;background:var(--dark)}
-.flow{display:block;width:min(100%,520px);margin:0 auto;font:400 15px var(--sans);fill:var(--ink);text-anchor:middle} /* block diagram drawn in the page */
-.flow rect{fill:none;stroke:var(--link);stroke-width:1.5}.flow .b{font-weight:600}.flow marker{fill:var(--orange)}
-.flow .wire{fill:none;stroke:var(--orange);stroke-width:2;marker-end:url(#tip)}
-.videos{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,3vw,24px);margin:28px 0 34px}
+/* Project write-ups: the same dark workbench. Headings on the left, everything else on the right */
+.writeup{overflow-wrap:break-word}
+.writeup h1{font-size:clamp(34px,5vw,56px);line-height:1.06;margin-bottom:56px;text-wrap:balance}
+.writeup h2{position:relative;font-size:22px;line-height:1.3;letter-spacing:-.015em;margin:0 0 14px;padding-top:26px}
+.writeup h2::before{content:"";position:absolute;top:0;left:0;width:100%;border-top:1px solid var(--line)}
+.writeup h3{margin:14px 0 10px}
+.writeup p{margin-bottom:18px}
+.writeup b{font-weight:600}
+.writeup figcaption{margin-top:12px;font-size:14px;line-height:1.5;color:var(--mute)}
+@media(min-width:900px){ /* the same two columns as the photo and bio on the Projects page */
+  .writeup{display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:44px}
+  .writeup>*{grid-column:2}
+  .writeup h1{grid-column:1/-1}
+  .writeup h2{grid-column:1;grid-row:span 3;margin-bottom:0} /* span 3: a tall heading leaves no gap under a short first line */
+  .writeup h2::before{width:calc(100% + 44px + min(1120px,100vw - 48px) - 264px)}
+  .writeup h2+*{margin-top:26px}
+  .writeup>:not(h1):has(+h2){margin-bottom:46px}
+}
+/* pictures, charts and code sit in dark panels, like the logic trace */
+.fig{margin:10px 0 30px}
+.fig>a,.fig>svg,.fig>video,.videos video,.writeup details{border:1px solid var(--line);border-radius:8px;background:#071827}
+.fig>a{display:block;padding:16px;transition:border-color .2s}
+.fig>a:hover{border-color:#5d87a6}
+.fig img{width:auto;height:auto;margin:0 auto;max-height:80vh;border-radius:3px}
+.fig video,.videos video{display:block;width:100%;height:auto}
+.fig>svg{display:block;width:100%;height:auto;padding:28px max(28px,50% - 265px)}
+.videos{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:10px 0 34px}
 .videos figure{margin:0}
-.videos video{display:block;width:100%;height:auto;background:var(--dark)}
-.videos figcaption{font:400 14px/1.5 var(--sans);color:var(--mute);margin-top:10px;text-align:center}
-.fig figcaption{font:400 14px/1.5 var(--sans);color:var(--mute);margin-top:10px}
-code{font:.82em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
-details{margin:0 0 22px;border:1px solid var(--line)}
-summary{cursor:pointer;padding:10px 16px;font:500 14px/1.5 var(--sans);color:var(--link)}
-summary{list-style:none}
+.flow{font:400 15px var(--sans);fill:var(--ink);text-anchor:middle} /* block diagram drawn in the page */
+.flow rect{fill:var(--panel);stroke:#5d87a6;stroke-width:1.5}.flow .b{font-weight:600}.flow marker{fill:var(--orange)}
+.flow .wire{fill:none;stroke:var(--orange);stroke-width:2;marker-end:url(#tip)}
+.dots{font:400 14.5px var(--sans);fill:var(--ink)} /* chart on the CDC page */
+.dots .a{fill:var(--orange)}.dots .b{fill:#4a9bd6}.dots circle{stroke:#071827;stroke-width:2}
+.dots .grid{stroke:#1c3a52}.dots .join{stroke:var(--mute);stroke-width:1.5;opacity:.6}
+.dots .tick,.dots .axis{text-anchor:middle;fill:var(--mute);font-size:13px}.dots .name,.dots .end{text-anchor:end}.dots .val{font-weight:600}
+.dots .row rect{fill:transparent}.dots .row:hover rect{fill:rgba(168,188,203,.1)}
+.numbers{overflow-x:auto;padding:4px 18px 14px;font-size:14px;line-height:1.5}
+.numbers table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.numbers th,.numbers td{padding:6px 10px;text-align:right;border-bottom:1px solid #1c3a52;font-weight:400}
+.numbers th:first-child{text-align:left;padding-left:0}.numbers thead th{font-weight:600}.numbers thead tr:last-child th{text-align:right;padding-left:10px}.numbers [colspan]{text-align:center}
+.numbers p{margin:12px 0 0;color:var(--mute)}
+code{font:.86em/1.5 var(--mono);overflow-wrap:anywhere}
+:is(p,li,figcaption,h3)>code{padding:.12em .36em;border-radius:4px;background:#163c58}
+details{margin:0 0 22px;overflow:hidden}
+summary{cursor:pointer;padding:11px 18px;font:500 14px/1.5 var(--sans);color:var(--ink);background:var(--panel);list-style:none}
+summary:hover{background:#163c58}
+summary:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
 summary::-webkit-details-marker{display:none}
-summary::before{content:"";display:inline-block;margin:0 10px 1px 2px;border:solid transparent;border-width:4px 0 4px 6px;border-left-color:currentColor;transition:transform .35s ease}
+summary::before{content:"";display:inline-block;margin:0 10px 1px 2px;border:solid transparent;border-width:4px 0 4px 6px;border-left-color:var(--orange);transition:transform .35s ease}
 details[open]:not(.closing) summary::before{transform:rotate(90deg)}
-pre{margin:0;padding:16px;overflow-x:auto;background:var(--dark);color:#f6eacf;font-size:16px;tab-size:4}
+pre{margin:0;padding:18px;overflow-x:auto;color:#d5e2ec;font-size:16px;tab-size:4}
 pre code{overflow-wrap:normal}
 math{font-size:1.02em}
 math[display=block]{overflow-x:auto;overflow-y:hidden;margin:16px 0;padding:4px 0}
-@media(max-width:480px){math[display=block]{font-size:.78em}} /* so long equations fit on a phone */
+@media(max-width:899px){.writeup h1{margin-bottom:36px}.writeup h2{margin-top:36px}}
+@media(max-width:640px){.fig>a{padding:8px}.fig>svg{padding:16px 10px}.videos{gap:12px}.numbers{padding-inline:14px}}
+@media(max-width:480px){.bench{font-size:16.5px}math[display=block]{font-size:.78em}} /* so long equations fit on a phone */
