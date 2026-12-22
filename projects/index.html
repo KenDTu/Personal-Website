@@ -5,21 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engineering | Ken Tu</title>
 <meta name="description" content="Ken Tu studies engineering at Harvey Mudd College and designs digital hardware and embedded systems. See projects in SystemVerilog, FPGAs and C.">
-<meta name="theme-color" content="#165d96">
+<meta name="theme-color" content="#0b2236">
 <link rel="icon" href="/images/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Spectral:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
-<script src="/paper.js" defer></script>
 <script src="/media.js" defer></script>
 </head>
-<body>
-<main class="page">
-<div class="paper">
+<body class="bench">
+<main>
 <nav class="ways" aria-label="Site"><a href="/">Home</a> <a href="/projects/" aria-current="page">Projects</a> <a href="/contact/">Contact</a></nav>
-<div class="text">
-  <section class="me">
+<section class="me">
     <img src="/images/ken.jpg" width="800" height="1000" alt="Ken Tu in front of a campus building and trees.">
     <div>
       <h1>Ken Tu</h1>
@@ -27,22 +24,36 @@
       <p>I design hardware in SystemVerilog on FPGAs and write C for STM32 microcontrollers. I like owning a project from the first sketch to the working build.</p>
       <p>I’m open to full-time roles from 2027. <a href="/contact/">Get in touch</a></p>
     </div>
-  </section>
+</section>
+  <figure class="uart">
+    <div class="trace" role="img" aria-label="A logic trace of the letters Ken Tu being sent over UART.">
+      <span class="byte"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 4V36H10V4H20H30V36H40V4H50V36H60H70V4H80V36H90V4H100"/></svg><span><b>K</b><i>0x4B</i></span></span>
+      <span class="byte"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 4V36H10V4H20V36H30V4H40V36H50H60V4H70H80V36H90V4H100"/></svg><span><b>e</b><i>0x65</i></span></span>
+      <span class="byte"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 4V36H10H20V4H30H40H50V36H60V4H70H80V36H90V4H100"/></svg><span><b>n</b><i>0x6E</i></span></span>
+      <span class="byte"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 4V36H10H20H30H40H50H60V4H70V36H80H90V4H100"/></svg><span><b>space</b><i>0x20</i></span></span>
+      <span class="byte"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 4V36H10H20H30V4H40V36H50V4H60V36H70V4H80V36H90V4H100"/></svg><span><b>T</b><i>0x54</i></span></span>
+      <span class="byte"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 4V36H10V4H20V36H30V4H40V36H50V4H60H70H80V36H90V4H100"/></svg><span><b>u</b><i>0x75</i></span></span>
+    </div>
+    <figcaption>My name over UART, 8N1, least significant bit first.</figcaption>
+  </figure>
   <h2 class="part">Projects</h2>
   <ul class="projects">
-  <li><a class="thumb" href="https://kendtu.github.io/E155-Final-Project-/" data-clip="/projects/object-tracking-robot/preview.mp4" tabindex="-1" aria-hidden="true"><img src="/images/projects/robot.jpg" width="640" height="480" alt=""></a>
-    <div id="robot"><h3><a href="https://kendtu.github.io/E155-Final-Project-/">IoT Omnidirectional Rover</a></h3><p class="meta">SystemVerilog, C, SPI. With Ivan Jimenez Pineda.</p><p>A robot on mecanum wheels that you can drive from a web page with live video, or leave to follow an object by itself. I led the FPGA design: wheel drive, encoder decoding and wheel speed.</p><p class="go"><a href="https://github.com/KenDTu/E155-Final-Project-">See the code</a></p></div></li>
-  <li><a class="thumb" href="/projects/fpga-mcu-setup-and-testing/" data-clip="/projects/fpga-mcu-setup-and-testing/preview.mp4" tabindex="-1" aria-hidden="true"><img src="/images/projects/seven-segment.jpg" width="640" height="480" alt=""></a>
-    <div><h3><a href="/projects/fpga-mcu-setup-and-testing/">FPGA MCU Setup and Testing</a></h3><p class="meta">SystemVerilog, FPGA</p><p>Setting up an FPGA and microcontroller board: LED logic, a clock divider, and a seven-segment display that shows a 4-bit switch input in hexadecimal.</p></div></li>
-  <li><a class="thumb" href="/projects/multiplexed-display-and-keypad-scanner/" data-clip="/projects/multiplexed-display-and-keypad-scanner/preview.mp4" tabindex="-1" aria-hidden="true"><img src="/images/projects/keypad.jpg" width="640" height="480" alt=""></a>
-    <div><h3><a href="/projects/multiplexed-display-and-keypad-scanner/">Multiplexed Seven Segment Display and Functioning Keypad Scanner</a></h3><p class="meta">SystemVerilog, FPGA</p><p>Driving two seven-segment displays from one set of FPGA pins, and scanning the rows of a keypad.</p></div></li>
+  <li><a class="thumb" href="https://kendtu.github.io/E155-Final-Project-/" data-clip="/projects/object-tracking-robot/preview.mp4" tabindex="-1" aria-hidden="true"><img src="/images/projects/robot.jpg" width="1200" height="900" alt=""></a>
+    <div class="about" id="robot"><h3><a href="https://kendtu.github.io/E155-Final-Project-/">IoT Omnidirectional Rover</a></h3><p>A robot on mecanum wheels that you can drive from a web page with live video, or leave to follow an object by itself. I led the FPGA design: wheel drive, encoder decoding and wheel speed. Built with Ivan Jimenez Pineda.</p><p class="go"><a href="https://github.com/KenDTu/E155-Final-Project-">See the code</a></p>
+      <ul class="nets" aria-label="Built with"><li>SystemVerilog</li><li>FPGA</li><li>C</li><li>SPI</li></ul></div></li>
   <li data-sound><a class="thumb" href="/projects/digital-audio/" data-clip="/projects/digital-audio/preview.mp4" tabindex="-1" aria-hidden="true"><img src="/images/projects/fur-elise.svg" width="640" height="480" alt=""></a>
-    <div><h3><a href="/projects/digital-audio/">Digital Audio</a></h3><p class="meta">C, STM32 timers</p><p>Playing Für Elise through a speaker using two hardware timers on an STM32 microcontroller.</p></div></li>
+    <div class="about"><h3><a href="/projects/digital-audio/">Digital Audio</a></h3><p>Playing Für Elise through a speaker using two hardware timers on an STM32 microcontroller.</p>
+      <ul class="nets" aria-label="Built with"><li>C</li><li>STM32</li><li>Timers</li></ul></div></li>
+  <li><a class="thumb" href="/projects/fpga-mcu-setup-and-testing/" data-clip="/projects/fpga-mcu-setup-and-testing/preview.mp4" tabindex="-1" aria-hidden="true"><img src="/images/projects/seven-segment.jpg" width="880" height="660" alt=""></a>
+    <div class="about"><h3><a href="/projects/fpga-mcu-setup-and-testing/">FPGA MCU Setup and Testing</a></h3><p>Setting up an FPGA and microcontroller board: LED logic, a clock divider, and a seven-segment display that shows a 4-bit switch input in hexadecimal.</p>
+      <ul class="nets" aria-label="Built with"><li>SystemVerilog</li><li>FPGA</li></ul></div></li>
+  <li><a class="thumb" href="/projects/multiplexed-display-and-keypad-scanner/" data-clip="/projects/multiplexed-display-and-keypad-scanner/preview.mp4" tabindex="-1" aria-hidden="true"><img src="/images/projects/keypad.jpg" width="640" height="480" alt=""></a>
+    <div class="about"><h3><a href="/projects/multiplexed-display-and-keypad-scanner/">Multiplexed Seven Segment Display and Functioning Keypad Scanner</a></h3><p>Driving two seven-segment displays from one set of FPGA pins, and scanning the rows of a keypad.</p>
+      <ul class="nets" aria-label="Built with"><li>SystemVerilog</li><li>FPGA</li></ul></div></li>
   <li><a class="thumb" href="/projects/interrupts/" data-clip="/projects/interrupts/preview.mp4" tabindex="-1" aria-hidden="true"><img src="/images/projects/encoder.jpg" width="640" height="480" alt=""></a>
-    <div><h3><a href="/projects/interrupts/">Interrupts</a></h3><p class="meta">C, STM32 interrupts</p><p>Measuring the speed and direction of a DC motor by reading its quadrature encoder with interrupts.</p></div></li>
+    <div class="about"><h3><a href="/projects/interrupts/">Interrupts</a></h3><p>Measuring the speed and direction of a DC motor by reading its quadrature encoder with interrupts.</p>
+      <ul class="nets" aria-label="Built with"><li>C</li><li>STM32</li><li>Interrupts</li></ul></div></li>
   </ul>
-</div>
-</div>
 </main>
 <footer>
   <span>© 2026 Ken Tu</span>

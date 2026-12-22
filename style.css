@@ -64,22 +64,55 @@ footer svg{width:180px;height:16px;margin-left:auto;fill:none;stroke:var(--orang
 @media(max-width:480px){body{font-size:17.5px}.paper{padding-left:20px;padding-right:20px}footer svg{margin-left:0}}
 body{min-height:100vh}
 
-/* Projects page: introduction, then the list */
-.me{display:grid;grid-template-columns:240px 1fr;gap:36px;align-items:center}
-.me img{width:100%;height:auto}
+/* Projects page: the workbench. Dark, technical, cards with the picture on top */
+.bench{--background:#0b2236;--panel:#113049;--ink:#eaf1f6;--mute:#a8bccb;--line:#274b67;--link:#eaf1f6;--mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  font:400 17px/1.6 var(--sans)}
+.bench main,.bench footer{width:min(1120px,calc(100% - 48px));margin:0 auto}
+.bench main{padding-top:40px}
+.bench .ways{font-size:16px;margin-bottom:64px}
+.bench .ways a[aria-current]{color:var(--mute)}
+.bench a:focus-visible{outline-color:var(--orange)}
+.me{display:grid;grid-template-columns:220px minmax(0,60ch);gap:44px;align-items:center}
+.me img{width:100%;height:auto;border-radius:8px}
+.bench h1{font-weight:600;font-size:clamp(44px,6.4vw,72px);letter-spacing:-.04em;margin-bottom:20px}
+.me p{margin-bottom:12px}
 .me p:last-child{margin-bottom:0}
-.part{border-top:1px solid var(--line);padding-top:32px;margin:44px 0 26px}
-.projects{list-style:none;margin:0;padding:0;display:grid;gap:34px}
-.projects li{display:grid;grid-template-columns:200px 1fr;gap:28px;align-items:start}
-.thumb{position:relative;display:grid;margin:-3.3%;padding:5.71%} /* the painting's rough border, smaller */
-.thumb::after{content:"";position:absolute;inset:0;background:url(/images/frame.svg) center/100% 100%}
-.thumb img{width:100%;height:auto}
-.thumb img,.thumb video{grid-area:1/1}
-.thumb video{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s} /* hover video, see media.js */
+
+/* "Ken Tu" as it would look on a logic analyser */
+.uart{margin:56px 0 72px}
+.trace{display:grid;grid-template-columns:repeat(6,1fr);padding:26px 24px 16px;background:#071827;border:1px solid var(--line);border-radius:8px;row-gap:22px}
+.byte{text-align:center;font:400 14px/1.4 var(--mono)}
+.byte svg{display:block;width:100%;height:52px;margin-bottom:16px;overflow:visible;fill:none;stroke:var(--orange);stroke-width:2}
+.byte path{vector-effect:non-scaling-stroke}
+.byte span{display:block;margin:0 3px;padding:4px 0;border:1px solid var(--line);border-radius:4px}
+.byte b{font-weight:500;margin-right:9px}
+.byte i{font-style:normal;color:var(--mute)}
+.uart figcaption{margin-top:12px;font-size:14px;color:var(--mute)}
+
+.bench h2{font-weight:600;font-size:30px;letter-spacing:-.025em;margin-bottom:24px}
+.projects{list-style:none;margin:0 0 40px;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:24px}
+.projects>li{grid-column:span 2;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:border-color .2s}
+.projects>li:nth-child(-n+2){grid-column:span 3}
+.projects>li:hover{border-color:#5d87a6}
+.thumb{display:grid;background:#071827}
+.thumb img,.thumb video{grid-area:1/1;display:block;width:100%;height:100%;aspect-ratio:4/3;object-fit:cover}
+.thumb video{opacity:0;transition:opacity .25s} /* hover video, see media.js */
 .thumb video.on{opacity:1}
+.about{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:22px 24px 24px}
 h3{font-weight:500;font-size:22px;line-height:1.25;margin:0 0 6px}
-.projects p{font-size:17px;line-height:1.55;margin-bottom:8px}
-.projects .meta{font-size:14px}
+.bench h3{font-weight:600;font-size:20px;letter-spacing:-.015em;margin-bottom:8px}
+.projects>li:nth-child(-n+2) h3{font-size:25px}
+.bench h3 a{text-decoration-color:transparent}
+.bench h3 a:hover{text-decoration-color:var(--orange)}
+.about p{font-size:16px;line-height:1.55;color:var(--mute);margin-bottom:14px}
+.about .go{margin-bottom:18px}
+/* tags shaped like net labels on a schematic */
+.nets{list-style:none;margin:auto 0 0;padding:6px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.nets li{padding:3px 11px 3px 18px;font:400 13px/1.6 var(--mono);color:#d5e2ec;background:#1d4562;clip-path:polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%)}
+@media(max-width:900px){.projects{grid-template-columns:1fr 1fr}.projects>li,.projects>li:nth-child(2){grid-column:auto}.projects>li:first-child{grid-column:1/-1}.projects>li:nth-child(2) h3{font-size:20px}}
+@media(max-width:640px){.bench main,.bench footer{width:calc(100% - 36px)}.bench .ways{margin-bottom:36px}.me{grid-template-columns:1fr;gap:26px}.me img{max-width:200px}
+  .trace{grid-template-columns:repeat(3,1fr);padding:22px 16px 14px}.uart{margin:40px 0 52px}
+  .projects{grid-template-columns:1fr}.about{padding:18px 18px 20px}}
 /* Project write-ups */
 .writeup h1{font-size:clamp(34px,5.4vw,48px);line-height:1.1}
 .writeup h2{border-top:1px solid var(--line);padding-top:28px;margin:38px 0 14px}
@@ -103,5 +136,4 @@ pre{margin:0;padding:16px;overflow-x:auto;background:var(--dark);color:#f6eacf;f
 pre code{overflow-wrap:normal}
 math{font-size:1.02em}
 math[display=block]{overflow-x:auto;overflow-y:hidden;margin:16px 0;padding:4px 0}
-@media(max-width:640px){.me,.projects li{grid-template-columns:1fr;gap:16px}.me img{max-width:220px}.projects li{gap:14px}}
 @media(max-width:480px){math[display=block]{font-size:.78em}} /* so long equations fit on a phone */
