@@ -1,4 +1,4 @@
-// Draws a simple sheet of old paper, with torn edges and a few soft stains, behind the page's text.
+// Draws a simple sheet of old paper, with torn edges, a few soft stains and a fine grain, behind the page's text.
 // If WebGL2 is missing, the plain cream background from style.css is used instead.
 (() => {
 const paper = document.querySelector('.paper');
@@ -22,6 +22,8 @@ void main(){
   c = mix(c, vec3(.925,.850,.700), smoothstep(.30,.75,fbm(p*.0045+31.))*.5);  // slow, soft change of tone
   c = mix(c, vec3(.890,.795,.620), smoothstep(46.,0.,d+w)*.6);                 // darker towards the edge
   c = mix(c, vec3(.800,.670,.470), smoothstep(3.5,1.5,d+w*.12)*.5);
+  float grain = (hash(floor(p*1.25))-.5)*.6 + (noise(p*.75)-.5)*.7;             // fine, sandy grain
+  c += grain*vec3(.125,.13,.14)*(.8+.5*smoothstep(70.,0.,d));                  // .125 etc. set how strong it is
   o = vec4(c*a, a);
 }`;
 let view;

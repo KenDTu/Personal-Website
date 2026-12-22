@@ -1,7 +1,7 @@
 :root{color-scheme:light;
   --background:#165d96; /* the one colour behind the paper */
   --paper:#f6eacf;
-  --ink:#13212e;
+  --ink:#2a3947;
   --mute:#4a545d;
   --line:#d9c69c;
   --link:#165d96;
@@ -26,12 +26,21 @@ img{display:block;max-width:100%}
 
 .text{margin-top:40px}
 h1{font-weight:400;font-size:clamp(46px,8vw,68px);line-height:1;letter-spacing:-.025em;margin:0 0 22px}
+.unseen{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* still read by search engines and screen readers */
+.intro{margin-top:0}
+.painting{margin:0 0 34px}
+.print{position:relative;margin:0 -3.3%;padding:5.71%} /* room for the rough border in frame.svg */
+.print::after{content:"";position:absolute;inset:0;background:url(/images/frame.svg) center/100% 100%}
+.painting img{width:100%;height:auto}
+.painting figcaption{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;font:400 14px/1.5 var(--sans);color:var(--mute)}
+.painting .signed{flex:none;width:auto;height:21px;margin-right:4px;opacity:.9} /* 21px = one line of the caption */
 h2{font-weight:500;font-size:28px;line-height:1.2;letter-spacing:-.015em;margin:0 0 12px}
 .ways{display:flex;flex-wrap:wrap;gap:6px 30px;font-size:21px}
 .ways a{padding:5px 0}
 .ways a[aria-current]{color:var(--ink);text-decoration:none}
 .paper>.ways{margin-bottom:26px}
 .text .ways{margin-top:28px}
+.text .social{margin-top:8px}
 .work{border-top:1px solid var(--line);padding-top:32px;margin-top:40px}
 .work:first-of-type{border:0;padding:0;margin-top:28px}
 .shot{margin:0 0 24px}
@@ -49,5 +58,5 @@ footer a{color:inherit;text-decoration:none}
 footer a:hover{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:2px}
 footer a:focus-visible{outline-color:#f9f7f1}
 footer svg{width:180px;height:16px;margin-left:auto;fill:none;stroke:var(--orange);stroke-width:2}
-@media(max-width:480px){body{font-size:17.5px}footer svg{margin-left:0}}
+@media(max-width:480px){body{font-size:17.5px}.text .ways{font-size:19px;column-gap:16px}footer svg{margin-left:0}}
 body{min-height:100vh}
