@@ -99,24 +99,51 @@ function sound(ctx) {
   return () => { out.gain.setTargetAtTime(0, ctx.currentTime, .1); forest.start({ rise: 1.5 }); }; // skipping ahead: straight to the forest
 }
 
+// The sound of the ball opening: hundreds of tiny crackles, thick while the paper moves fast and thinning out as it lies flat.
+// They come in handfuls, the way paper does when it is pulled open. It lasts exactly as long as the opening, so it can start at any point of it.
+function unscrunch(ctx) {
+  const rate = ctx.sampleRate, long = HOLD + OPEN + .3, made = ctx.createBuffer(2, Math.ceil(rate * long), rate), any = (a = 1, b = 0) => a + (b - a) * Math.random();
+  const grip = Array.from({ length: Math.ceil(long * 13) + 2 }, () => .25 + 1.3 * Math.random() ** 2); // how hard the hands pull, 13 times a second
+  const busy = t => { const p = (t - HOLD) / OPEN, k = t * 13, i = Math.floor(k), hands = grip[i] + (grip[i + 1] - grip[i]) * (k - i);
+    const pull = p < 0 ? .16 * ease(0, .15, t) : ease(-.05, .07, p) * Math.max(0, 1 - p) ** 1.5 + .3 * ease(.45, .62, p) * (1 - ease(.72, 1, p)); // the first tug, then the creases giving way
+    return p > 1 ? 0 : pull * hands; };
+  const L = made.getChannelData(0), R = made.getChannelData(1);
+  for (let t = 0; t < long - .1; t += .001) for (let n = busy(t) * 2.6; n > 0; n--) { if (n < 1 && Math.random() > n) break;
+    const loud = Math.min(.62, .055 / Math.random() ** .6), pan = any(.25, .75), w = 2 * Math.PI * any(1100, 6500) / rate, r = any(.82, .95), fade = rate * (.0006 + .0035 * loud * Math.random()), at = Math.floor((t + any() * .001) * rate); // one crackle: a speck of noise ringing in the sheet
+    for (let i = 0, y1 = 0, y2 = 0; i < fade * 7; i++) { const y = any(-1, 1) * Math.exp(-i / fade) * (1 - r) * 3 + 2 * r * Math.cos(w) * y1 - r * r * y2; y2 = y1; y1 = y; L[at + i] += y * loud * (1 - pan); R[at + i] += y * loud * pan; } }
+  for (const d of [L, R]) { let low = 0, slow = 0, soft = 0; for (let i = 0; i < d.length; i++) { if (i % 64 === 0) soft = busy(i / rate); const x = any(-1, 1); low += (x - low) * .42; slow += (low - slow) * .09; d[i] = Math.tanh((d[i] + (low - slow) * soft * .11) * 1.5); } } // the sheet brushing against itself
+  return made;
+}
+
 async function arrive() {
   window.unfolding = true;
-  let b;
+  let b, air, paperSound, voice, clock = 0, done = false;
+  // Browsers keep a page silent until the visitor has clicked, tapped or typed. So this plays at once where that is allowed; otherwise a tap brings it in, in step with the paper.
+  const speak = () => { if (voice || done || !paperSound || air.state !== 'running') return;
+    voice = air.createGain(); voice.gain.setValueAtTime(0, 0); voice.gain.setTargetAtTime(VOLUME * 1.1, air.currentTime, .01); const n = air.createBufferSource(); n.buffer = paperSound; n.connect(voice).connect(air.destination); n.start(0, clock); };
+  try { if (!forest.off) { air = forest.context(); paperSound = unscrunch(air); air.addEventListener('statechange', speak); } } catch (e) { console.warn(e); }
+  const wake = () => { if (air && !voice && !done) forest.context().resume().then(speak, () => {}); };
+  const quiet = () => { done = true; if (!air) return; air.removeEventListener('statechange', speak); for (const e of ['pointerup', 'keydown']) removeEventListener(e, wake); voice?.gain.setTargetAtTime(0, air.currentTime, .06); forest.idle(); };
   try {
     b = ball(); while (!b.work());
     // Wait for the picture and fonts, but never for long.
     await Promise.race([Promise.allSettled([document.fonts.ready, frame.decode(), ...pictures.map(i => i.decode())]), new Promise(r => setTimeout(r, 1800))]);
     b.start();
-  } catch (e) { console.warn(e); b?.end(); return show(); }
-  let clock = 0, last, hurry = 1;
-  const rush = () => hurry = 5; // scrolling, tapping or typing opens it at once
-  for (const e of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(e, rush, { once: true, passive: true });
+  } catch (e) { console.warn(e); b?.end(); quiet(); return show(); }
+  let last, hurry = 1;
+  const rush = e => { if (air && !voice && /pointer|key/.test(e.type)) return; // the first tap turns the sound on
+    hurry = 5; voice?.gain.setTargetAtTime(0, air.currentTime, .12); }; // scrolling, or another tap or key, opens it at once
+  for (const e of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(e, rush, { passive: true });
+  for (const e of ['pointerup', 'keydown']) addEventListener(e, wake);
+  speak();
   requestAnimationFrame(function tick(t) {
     clock += Math.min(.05, (t - (last ?? t)) / 1000) * hurry; last = t;
     const p = Math.min(1, Math.max(0, (clock - HOLD) / OPEN));
     b.pose(p, { slow: clock, born: ease(0, .4, clock) });
     if (p < 1) return requestAnimationFrame(tick);
     show(); // the real page fades in over an identical picture of itself
+    for (const e of ['wheel', 'touchmove', 'pointerdown', 'keydown']) removeEventListener(e, rush);
+    quiet();
     setTimeout(b.end, 350);
   });
 }

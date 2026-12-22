@@ -85,7 +85,7 @@ function stop(fade = .15) {
 const on = () => playing && ctx.state === 'running';
 function paint() { const b = document.querySelector('.sound'); if (!b || !window.AudioContext) return;
   b.hidden = false; b.setAttribute('aria-checked', on()); b.querySelector('span').textContent = on() ? 'Sound on' : 'Sound off'; }
-window.forest = { context, grow, start, stop, paint, get off() { return memory.get() === 'off'; }, keep: () => memory.set('on'), here: location.pathname, restore: null };
+window.forest = { context, grow, start, stop, idle: () => { clearTimeout(rest); if (!playing) rest = setTimeout(() => ctx?.suspend(), 600); }, paint, get off() { return memory.get() === 'off'; }, keep: () => memory.set('on'), here: location.pathname, restore: null };
 
 document.addEventListener('click', e => {
   if (e.target.closest?.('.sound')) { if (on()) { memory.set('off'); stop(); } else { memory.set('on'); context(); start(); } return; }
