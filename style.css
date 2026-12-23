@@ -41,7 +41,12 @@ h2{font-weight:500;font-size:28px;line-height:1.2;letter-spacing:-.015em;margin:
 .ways a[aria-current]{color:var(--ink);text-decoration:none}
 .paper>.ways{margin-bottom:26px}
 .text .ways{margin-top:28px}
-.text .row{flex-wrap:nowrap;justify-content:center;font-size:min(16px,4.15cqw);column-gap:min(28px,calc((100cqw - 21.5em)/5))} /* always one row: shrinks to fit narrow screens */
+.text .row{flex-wrap:nowrap;justify-content:center;font-size:min(22px,4.15cqw);column-gap:min(34px,calc((100cqw - 21.5em)/5));margin-bottom:1.3em} /* one row, or two rows of three on phones */
+@container(max-width:480px){.text .row{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;justify-items:center;gap:0 10px;font-size:min(21px,7.4cqw)}}
+/* TikTok follower count, marked with a highlighter. The number is typed in index.html; crumple.js draws the same mark on the paper ball */
+.tiktok{position:relative}
+.fans{position:absolute;top:calc(100% - .35em);left:50%;transform:translateX(-50%);padding:.05em .6em;border-radius:.5em .2em .6em .25em;font:600 max(.68em,13px)/1.5 var(--sans);color:var(--ink);white-space:nowrap;
+  background:linear-gradient(90deg,rgba(255,95,31,.28),rgba(255,95,31,.55) 12%,rgba(255,95,31,.42) 88%,rgba(255,95,31,.25))}
 .row a{padding:10px 0;text-decoration-thickness:1.5px}
 .row a:hover{text-decoration-thickness:3px}
 .work{border-top:1px solid var(--line);padding-top:32px;margin-top:40px}

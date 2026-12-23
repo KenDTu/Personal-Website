@@ -320,6 +320,12 @@ function printed(sheet, home) {
   const put = (img, box) => { if (img.complete && img.naturalWidth) { const r = box.getBoundingClientRect(); c.drawImage(img, r.left, r.top, r.width, r.height); } };
   for (const i of pictures) { c.globalAlpha = +getComputedStyle(i).opacity; put(i, i); }
   c.globalAlpha = 1; put(frame, paper.querySelector('.print'));
+  const mark = paper.querySelector('.fans'); // the highlighter behind the follower count, as in style.css
+  if (mark && c.roundRect) {
+    const r = mark.getBoundingClientRect(), em = parseFloat(getComputedStyle(mark).fontSize), ink = c.createLinearGradient(r.left, 0, r.right, 0);
+    for (const [at, a] of [[0, .28], [.12, .55], [.88, .42], [1, .25]]) ink.addColorStop(at, `rgba(255,95,31,${a})`);
+    c.fillStyle = ink; c.beginPath(); c.roundRect(r.left, r.top, r.width, r.height, [.5, .2, .6, .25].map(k => k * em)); c.fill();
+  }
   const walk = document.createTreeWalker(paper, NodeFilter.SHOW_TEXT), range = document.createRange();
   for (let n; n = walk.nextNode();) {
     const el = n.parentElement, css = getComputedStyle(el); if (el.closest('.unseen')) continue;
