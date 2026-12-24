@@ -129,7 +129,8 @@ async function arrive() {
     // Wait for the picture and fonts, but never for long.
     await Promise.race([Promise.allSettled([document.fonts.ready, frame.decode(), ...pictures.map(i => i.decode())]), new Promise(r => setTimeout(r, 1800))]);
     b.start();
-  } catch (e) { console.warn(e); b?.end(); quiet(); return show(); }
+  } catch (e) { console.warn(e); b?.end(); quiet(); dispatchEvent(new Event('unfold')); return show(); }
+  dispatchEvent(new Event('unfold')); // tv.js lifts its darkness
   let last, hurry = 1;
   const rush = e => { if (air && !voice && /pointer|key/.test(e.type)) return; // the first tap turns the sound on
     hurry = 5; voice?.gain.setTargetAtTime(0, air.currentTime, .12); }; // scrolling, or another tap or key, opens it at once
@@ -181,7 +182,7 @@ door.addEventListener('click', e => {
   let hush; try { if (!forest.off) { hush = sound(forest.context()); forest.keep(); } } catch (err) { console.warn(err); } // no sound is no problem
   const word = door.getBoundingClientRect(), struck = [word.left + word.width / 2 - innerWidth / 2, word.top + word.height / 2 - innerHeight / 2]; // from the middle of the screen
   const bolt = lightning(struck, door); struck[1] = bolt.heart - innerHeight / 2; // the hole opens in the heart of the word
-  const next = fetchPage(door.href);
+  const next = forest.fetchPage(door.href);
   const footer = document.querySelector('footer'), box = footer.getBoundingClientRect(); // the footer is dragged in too
   footer.style.transformOrigin = `${innerWidth / 2 + struck[0] * .5 - box.left}px ${innerHeight / 2 + struck[1] * .5 - box.top}px`;
   const drag = footer.animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'scale(0) rotate(50deg)' }], { duration: 1000, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' });
@@ -210,27 +211,24 @@ door.addEventListener('click', e => {
 
 // Opening a normal link cuts all sound, and phones will not let the next page start any by itself. So the Projects page is fetched during the
 // animation and put in place of this one. The address, title and Back button behave as if the link had been followed.
-async function fetchPage(url) {
-  try {
-    const answer = await fetch(url); if (!answer.ok) return;
-    const doc = new DOMParser().parseFromString(await answer.text(), 'text/html'), body = doc.body, scripts = [...doc.scripts];
-    const missing = [...doc.querySelectorAll('link[rel=stylesheet]')].filter(l => ![...document.querySelectorAll('link[rel=stylesheet]')].some(m => m.href === l.href));
-    await Promise.race([Promise.all(missing.map(l => new Promise(done => { const n = l.cloneNode(); n.onload = n.onerror = done; document.head.append(n); }))), new Promise(r => setTimeout(r, 2500))]);
-    document.adoptNode(body); // its pictures start loading
-    return { url, body, scripts, title: doc.title, colour: doc.querySelector('meta[name=theme-color]').content };
-  } catch (e) { console.warn(e); }
-}
 function enter(page) {
-  const home = document.body, y = scrollY, title = document.title, bar = document.querySelector('meta[name=theme-color]'), colour = bar.content;
-  const swap = (body, name, tint, top) => { root.replaceChild(body, document.body); document.title = name; bar.content = tint; scrollTo(0, top); forest.here = location.pathname; };
-  history.pushState(null, '', page.url); window.began = performance.now();
-  swap(page.body, page.title, page.colour, 0);
+  const home = document.body, y = scrollY, title = document.title, colour = document.querySelector('meta[name=theme-color]').content;
+  history.scrollRestoration = 'manual'; // so the Projects do not jump while they are switched off, see tv.js
+  history.pushState(null, '', page.url); history.scrollRestoration = 'auto'; window.began = performance.now();
+  forest.swap(page.body, page.title, page.colour, 0);
   for (const old of page.scripts) { // scripts in a fetched page do not run until they are made again
     if (old.src && old.src.includes('/forest.js')) continue; // already here
     const s = document.createElement('script'); if (old.src) s.src = old.src; else s.textContent = old.textContent; document.body.append(s);
   }
   forest.paint();
-  forest.restore = () => { forest.restore = null; forest.stop(); swap(home, title, colour, y); requestAnimationFrame(() => scrollTo(0, y)); prepare(); };
+  forest.restore = fold => { // fold: come back as a ball of paper, from the top of the page
+    const to = fold ? 0 : y; forest.restore = forest.leave = null; forest.stop(); forest.swap(home, title, colour, to); history.scrollRestoration = 'auto'; requestAnimationFrame(() => scrollTo(0, to));
+    if (fold) {
+      const sheet = paper.querySelector(':scope > canvas');
+      if (sheet && (sheet.offsetWidth - paper.offsetWidth !== 48 || sheet.offsetHeight - paper.offsetHeight !== 48)) window.growPaper?.(); // the window changed size meanwhile: draw the sheet again (48 is its torn edge, see paper.js)
+      root.classList.add('folded'); arrive();
+    }
+    prepare(); };
 }
 
 // Everything about the black hole at a given moment. Sizes in pixels; hub is where it is, from the middle of the screen.

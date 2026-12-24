@@ -85,7 +85,21 @@ function stop(fade = .15) {
 const on = () => playing && ctx.state === 'running';
 function paint() { const b = document.querySelector('.sound'); if (!b || !window.AudioContext) return;
   b.hidden = false; b.setAttribute('aria-checked', on()); b.querySelector('span').textContent = on() ? 'Sound on' : 'Sound off'; }
-window.forest = { context, grow, start, stop, idle: () => { clearTimeout(rest); if (!playing) rest = setTimeout(() => ctx?.suspend(), 600); }, paint, get off() { return memory.get() === 'off'; }, keep: () => memory.set('on'), here: location.pathname, restore: null };
+// Bringing in another page without leaving this one, so that the sound never breaks: used by crumple.js and tv.js.
+async function fetchPage(url) {
+  try {
+    const answer = await fetch(url); if (!answer.ok) return;
+    const doc = new DOMParser().parseFromString(await answer.text(), 'text/html'), body = doc.body, scripts = [...doc.scripts];
+    const missing = [...doc.querySelectorAll('link[rel=stylesheet]')].filter(l => ![...document.querySelectorAll('link[rel=stylesheet]')].some(m => m.href === l.href));
+    await Promise.race([Promise.all(missing.map(l => new Promise(done => { const n = l.cloneNode(); n.onload = n.onerror = done; document.head.append(n); }))), new Promise(r => setTimeout(r, 2500))]);
+    document.adoptNode(body); // its pictures start loading
+    return { url, body, scripts, title: doc.title, colour: doc.querySelector('meta[name=theme-color]').content };
+  } catch (e) { console.warn(e); }
+}
+function swap(body, name, tint, top) {
+  document.documentElement.replaceChild(body, document.body); document.title = name; document.querySelector('meta[name=theme-color]').content = tint; scrollTo(0, top); forest.here = location.pathname;
+}
+window.forest = { context, grow, start, stop, idle: () => { clearTimeout(rest); if (!playing) rest = setTimeout(() => ctx?.suspend(), 600); }, paint, get off() { return memory.get() === 'off'; }, keep: () => memory.set('on'), here: location.pathname, restore: null, leave: null, fetchPage, swap };
 
 document.addEventListener('click', e => {
   if (e.target.closest?.('.sound')) { if (on()) { memory.set('off'); stop(); } else { memory.set('on'); context(); start(); } return; }
@@ -101,7 +115,7 @@ addEventListener('pageshow', e => { if (e.persisted && playing) { context(); sta
 // The black hole brings the Projects in without loading a new page, so that the sound never breaks. This keeps the Back button right.
 addEventListener('popstate', () => {
   if (location.pathname === forest.here) return;
-  if (forest.restore && location.pathname === '/') return forest.restore();
+  if (forest.restore && location.pathname === '/') return forest.leave ? forest.leave() : forest.restore();
   try { sessionStorage.back = 1; } catch {}
   location.reload();
 });
