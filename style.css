@@ -115,9 +115,9 @@ body{min-height:100vh}
 .uart figcaption{margin-top:12px;font-size:14px;color:var(--mute)}
 
 .bench h2{font-weight:600;font-size:30px;letter-spacing:-.025em;margin-bottom:24px}
-.projects{list-style:none;margin:0 0 40px;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:24px} /* two rows of two, then a row of three */
+.projects{list-style:none;margin:0 0 40px;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:24px} /* a row of two, then rows of three */
 .projects>li{grid-column:span 3;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:border-color .2s}
-.projects>li:nth-child(n+5){grid-column:span 2}
+.projects>li:nth-child(n+3){grid-column:span 2}
 .projects>li:hover{border-color:#5d87a6}
 .thumb{display:grid;background:#071827}
 .thumb img,.thumb video{grid-area:1/1;display:block;width:100%;height:100%;aspect-ratio:4/3;object-fit:cover}
@@ -134,11 +134,11 @@ h3{font-weight:500;font-size:22px;line-height:1.25;margin:0 0 6px}
 /* tags shaped like net labels on a schematic */
 .nets{list-style:none;margin:auto 0 0;padding:6px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 .nets li{padding:3px 11px 3px 18px;font:400 13px/1.6 var(--mono);color:#d5e2ec;background:#1d4562;clip-path:polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%)}
-@media(max-width:900px){.projects{grid-template-columns:1fr 1fr}.projects>li:nth-child(n){grid-column:auto}.projects>li:first-child{grid-column:1/-1}.projects h3{font-size:20px}}
+@media(max-width:900px){.projects{grid-template-columns:1fr 1fr}.projects>li:nth-child(n){grid-column:auto}.projects h3{font-size:20px}}
 @media(max-width:640px){.bench main,.bench footer{width:calc(100% - 36px)}.bench main{padding-top:24px}.bench .ways{margin-bottom:32px;column-gap:18px}.sound{padding:0 13px 0 12px;gap:8px}.sound svg{width:22px}
   .me{grid-template-columns:112px 1fr;gap:0 20px}.me>div{display:contents}.me p{grid-column:1/-1}.me img{margin-bottom:22px}.bench .me h1{margin:0 0 22px}
   .trace{padding:20px 12px 12px}.byte svg{height:38px;margin-bottom:12px;stroke-width:1.5}.byte{font-size:12px}.byte span{margin:0 2px;padding:3px 0}.byte b{display:block;margin:0}
-  .uart{margin:36px 0 48px}.projects{grid-template-columns:1fr}.projects>li:first-child{grid-column:auto}.about{padding:18px 18px 20px}}
+  .uart{margin:36px 0 48px}.projects{grid-template-columns:1fr}.about{padding:18px 18px 20px}}
 @media(max-width:380px){.bench .ways{column-gap:12px}}
 @media(max-width:345px){.sound{padding:0 11px;font-size:13px}.sound svg{display:none}}
 /* Waterfall: photo, name, bio, trace, then the projects drop in one after another.
@@ -173,7 +173,7 @@ h3{font-weight:500;font-size:22px;line-height:1.25;margin:0 0 6px}
 }
 /* pictures, charts and code sit in dark panels, like the logic trace */
 .fig{margin:10px 0 30px}
-.fig>a,.fig>svg,.fig>video,.videos video,.writeup details{border:1px solid var(--line);border-radius:8px;background:#071827}
+.fig>a,.fig>svg,.fig>video,.fig>.numbers,.videos video,.writeup details{border:1px solid var(--line);border-radius:8px;background:#071827}
 .fig>a{display:block;padding:16px;transition:border-color .2s}
 .fig>a:hover{border-color:#5d87a6}
 .fig img{width:auto;height:auto;margin:0 auto;max-height:80vh;border-radius:3px}
@@ -193,6 +193,7 @@ h3{font-weight:500;font-size:22px;line-height:1.25;margin:0 0 6px}
 .numbers table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
 .numbers th,.numbers td{padding:6px 10px;text-align:right;border-bottom:1px solid #1c3a52;font-weight:400}
 .numbers th:first-child{text-align:left;padding-left:0}.numbers thead th{font-weight:600}.numbers thead tr:last-child th{text-align:right;padding-left:10px}.numbers [colspan]{text-align:center}
+.numbers table.words tr :is(th,td){text-align:left}.numbers .words thead tr th:first-child{padding-left:0}.numbers .words tbody tr:last-child :is(th,td){border-bottom:0}
 .numbers p{margin:12px 0 0;color:var(--mute)}
 code{font:.86em/1.5 var(--mono);overflow-wrap:anywhere}
 :is(p,li,figcaption,h3)>code{padding:.12em .36em;border-radius:4px;background:#163c58}

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multicycle RISC-V CPU | Ken Tu</title>
+<meta name="description" content="A 32-bit RISC-V processor in SystemVerilog that runs ten instructions, tested in simulation.">
+<meta name="theme-color" content="#0b2236">
+<link rel="icon" href="/images/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=8">
+<script src="/fold.js?v=2" defer></script>
+</head>
+<body class="bench">
+<main>
+<nav class="ways" aria-label="Site"><a href="/">Home</a> <a href="/projects/">Projects</a> <a href="/contact/">Contact</a></nav>
+<article class="writeup">
+<h1>Multicycle RISC-V CPU</h1>
+<h2>Introduction</h2>
+<p>I built a 32-bit RISC-V processor in SystemVerilog for E85, Digital Electronics and Computer Engineering, at Harvey Mudd. It runs ten instructions: <code>add</code>, <code>sub</code>, <code>and</code>, <code>or</code>, <code>slt</code>, <code>addi</code>, <code>lw</code>, <code>sw</code>, <code>beq</code> and <code>jal</code>. Those are enough to do arithmetic, use memory, make decisions and jump around a program.</p>
+<p>I worked on it alone, in two parts. First I designed and tested the controller, which decides what happens on each clock cycle. Then I built the datapath, connected both to memory, and ran a machine code program on the finished processor. <b>Both parts passed their testbenches in simulation.</b></p>
+<h2>How It Works</h2>
+<p>This is a multicycle processor: it splits each instruction into short steps and does one step per clock cycle. That lets it reuse hardware. One ALU does the arithmetic, works out memory addresses and moves the program counter forward, and one memory holds both the program and its data.</p>
+<figure class="fig"><a href="datapath.jpg"><img src="datapath.jpg" width="2080" height="1232" loading="lazy" alt="Datapath of the multicycle processor: program counter, shared memory, register file, extender and ALU, with a control unit setting the multiplexers and write enables."></a>
+<figcaption>Figure 1: The complete multicycle processor. Figure 7.27 from <i>Digital Design and Computer Architecture, RISC-V Edition</i> by Sarah Harris and David Harris</figcaption></figure>
+<p>Registers between the stages hold each result for the next cycle. The multiplexers choose what goes into the ALU and what gets written back, and the controller sets them, in blue in Figure 1.</p>
+<p>I split the design into modules that match the hardware. The top level holds the processor and the memory, and the processor holds the controller and the datapath.</p>
+<figure class="fig"><a href="block-diagram.jpg"><img src="block-diagram.jpg" width="1950" height="1380" loading="lazy" alt="Hand-drawn block diagram: the controller sends control signals to the datapath, and the datapath exchanges addresses and data with the shared memory."></a>
+<figcaption>Figure 2: My block diagram, with every signal that passes between the modules</figcaption></figure>
+<p>For the datapath, I adapted the ALU, register file, extender, multiplexers and flip-flops from the textbook’s single-cycle processor, and wired them together for the multicycle design.</p>
+<h2>The Controller</h2>
+<p>The controller has three parts. The <b>main state machine</b> steps through each instruction. The <b>ALU decoder</b> picks the operation, and the <b>instruction decoder</b> picks how to read the constant stored inside the instruction.</p>
+<p>The state machine has 11 states. Every instruction starts with Fetch and Decode, then takes its own path:</p>
+<figure class="fig"><div class="numbers" tabindex="0" role="group" aria-label="Steps for each instruction"><table class="words">
+<thead><tr><th scope="col">Instruction</th><th scope="col">What it does</th><th scope="col">Cycles</th><th scope="col">States</th></tr></thead>
+<tbody>
+<tr><th scope="row">lw</th><td>Load a word from memory</td><td>5</td><td>Fetch, Decode, MemAdr, MemRead, MemWB</td></tr>
+<tr><th scope="row">sw</th><td>Store a word to memory</td><td>4</td><td>Fetch, Decode, MemAdr, MemWrite</td></tr>
+<tr><th scope="row">add, sub, and, or, slt</th><td>Arithmetic and logic on two registers</td><td>4</td><td>Fetch, Decode, ExecuteR, ALUWB</td></tr>
+<tr><th scope="row">addi</th><td>Add a constant to a register</td><td>4</td><td>Fetch, Decode, ExecuteI, ALUWB</td></tr>
+<tr><th scope="row">jal</th><td>Jump and save the return address</td><td>4</td><td>Fetch, Decode, JAL, ALUWB</td></tr>
+<tr><th scope="row">beq</th><td>Branch if two registers are equal</td><td>3</td><td>Fetch, Decode, BEQ</td></tr>
+</tbody></table></div>
+<figcaption>Table 1: The path each instruction takes through the state machine</figcaption></figure>
+<p>Branches need one extra piece of logic. The program counter updates when the state machine says so, or when the instruction is a branch and the ALU’s result is zero, which means the two registers were equal: <code>pcwrite = pcupdate | (Branch &amp; zero)</code>.</p>
+<h2>Testing and Results</h2>
+<p><b>The controller.</b> I simulated it in Questa with the course’s test vectors, which check every control signal on every clock cycle for all ten instructions. It finished with <b>40 tests and 0 errors</b>.</p>
+<figure class="fig"><a href="controller-waveforms.png"><img src="controller-waveforms.png" width="1746" height="540" loading="lazy" alt="Questa waveforms of the controller running all ten instructions. The errors signal stays at zero."></a>
+<figcaption>Figure 3: The controller stepping through all ten instructions. The errors count stays at 0</figcaption></figure>
+<p><b>The full processor.</b> I loaded the course’s test program into memory and let the processor run it. I also worked out by hand what the first steps should produce, so I could compare them with the waveforms.</p>
+<p>The program passes only if it ends by writing the number 71 to memory address 84, so a mistake along the way would most likely show up at the end. The testbench reported <b>“Simulation succeeded”</b>.</p>
+<figure class="fig"><a href="final-write.png"><img src="final-write.png" width="2406" height="512" loading="lazy" alt="Questa waveforms of the last two instructions. DataAdr is hexadecimal 54, WriteData is hexadecimal 47 and MemWrite goes high."></a>
+<figcaption>Figure 4: The last two instructions. The first adds 7 and 64. The second stores the result: DataAdr is 54 in hexadecimal, which is 84, and WriteData is 47, which is 71</figcaption></figure>
+<h2>Conclusion</h2>
+<p>The processor runs all ten instructions and passed every test it was given. It took about 24 hours in total: 8 on the controller and 16 on the datapath and the full system.</p>
+<p>Along the way I found and fixed <b>four different bugs</b>, which taught me how to debug a large, non-trivial system. I worked through the testbench and looked carefully at the square waves in the simulation, following the signals until I could see the correct value being stored at the correct address.</p>
+<p class="go"><a href="/projects/">All projects</a></p>
+</article>
+</main>
+<footer>
+  <span>© 2026 Ken Tu</span>
+  <a href="https://github.com/KenDTu">GitHub</a>
+  <a href="https://www.linkedin.com/in/kendtu/">LinkedIn</a>
+  <svg viewBox="0 0 180 16" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path d="M0 14H15V2H30V14H45V2H60V14H75V2H90V14H105V2H120V14H135V2H150V14H165V2H180"/></svg>
+</footer>
+</body>
+</html>
